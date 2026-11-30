@@ -9,6 +9,11 @@ export function normalizeSearch(str) {
   return String(str || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
 
+// Palabras normalizadas, sin signos de puntuación: «B y V», «b-y-v» y «b, y v» dan b, y, v.
+export function searchWords(str) {
+  return normalizeSearch(str).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+}
+
 export function editDistance(a, b) {
   if (a === b) return 0;
   const m = a.length, n = b.length;
@@ -25,16 +30,37 @@ export function editDistance(a, b) {
   return row[n];
 }
 
-// Allows 1 typo for words of 4-6 chars, 2 typos for 7+ chars.
+// Una palabra buscada coincide con una palabra del texto:
+// - de 1 o 2 letras («b», «y», «la»), solo si es la palabra entera;
+// - de 3 letras o más, si está dentro de una palabra («fracc» encuentra «fracciones»);
+// - de 4 letras o más, también con 1 errata (4-6 letras) o 2 (7 o más).
 export function fuzzyWordMatch(query, haystack) {
-  if (haystack.includes(query)) return true;
+  const words = Array.isArray(haystack) ? haystack : searchWords(haystack);
+  if (query.length <= 2) return words.includes(query);
+  if (words.some((word) => word.includes(query))) return true;
   if (query.length < 4) return false;
   const maxErrors = query.length <= 6 ? 1 : 2;
-  for (const word of haystack.split(/\s+/)) {
+  for (const word of words) {
     if (Math.abs(word.length - query.length) > maxErrors + 1) continue;
     if (editDistance(query, word) <= maxErrors) return true;
   }
   return false;
+}
+
+// Relevancia de un título para ordenar resultados: 3 = título igual a la búsqueda,
+// 2 = contiene la frase entera, 1 = contiene todas las palabras, 0 = coincide en otros campos.
+export function titleScore(termWords, titles) {
+  const phrase = termWords.join(" ");
+  let best = 0;
+  for (const title of titles) {
+    const words = searchWords(title);
+    if (!words.length) continue;
+    const joined = words.join(" ");
+    if (joined === phrase) return 3;
+    if ((" " + joined + " ").includes(" " + phrase + " ")) best = Math.max(best, 2);
+    else if (termWords.every((w) => fuzzyWordMatch(w, words))) best = Math.max(best, 1);
+  }
+  return best;
 }
 
 export function buildReportIndex(results) {
@@ -112,9 +138,9 @@ export function computeFilteredGames(games, criteria, preferences = state) {
     term, selectedLevel, selectedLanguage, selectedArea, selectedFormat, selectedApplication,
     onlyFavorites, onlySubmissions, onlyMine, onlyBroken, onlyReported, minRating,
   } = criteria;
-  const termWords = normalizeSearch(term).split(/\s+/).filter(Boolean);
+  const termWords = searchWords(term);
 
-  return games.filter((game) => {
+  const matches = games.filter((game) => {
     const key = gameKey(game);
     const filterRating = getRatingForFilter(key, preferences);
     const gameLevels = game.levels || (game.level ? [game.level] : []);
@@ -137,9 +163,9 @@ export function computeFilteredGames(games, criteria, preferences = state) {
     if (selectedFormat && game.format !== selectedFormat) return false;
 
     if (termWords.length > 0) {
-      const haystack = normalizeSearch([
-        game.title, game.title_ca, game.area, areaLabel(game.area),
-        game.notes, game.notes_ca,
+      const haystack = searchWords([
+        game.title, game.title_ca, game.title_en, game.area, areaLabel(game.area),
+        game.notes, game.notes_ca, game.notes_en,
         ...gameLanguages(game), ...gameLanguages(game).map(languageLabel),
         ...gameLevels, ...gameLevels.map(levelLabel),
       ].filter(Boolean).join(" "));
@@ -153,4 +179,10 @@ export function computeFilteredGames(games, criteria, preferences = state) {
 
     return true;
   });
+  if (!termWords.length) return matches;
+  // Con búsqueda, primero los títulos que coinciden; el resto conserva el orden del catálogo.
+  return matches
+    .map((game, index) => ({game, index, score: titleScore(termWords, [game.title, game.title_ca, game.title_en])}))
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .map((entry) => entry.game);
 }
