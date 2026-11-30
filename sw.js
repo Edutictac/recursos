@@ -1,4 +1,4 @@
-const CACHE_NAME = "recursos-v1.27.3-jclic-thumbs";
+const CACHE_NAME = "recursos-v1.28.0-packages";
 const APP_SHELL = [
   "./",
   "./index.html",

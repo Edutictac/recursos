@@ -1,0 +1,92 @@
+import {test,expect} from '@playwright/test';
+import {bank} from './account-fixtures.js';
+
+const VIEWER='https://visor.edutictac.es';
+function packageItem(id,title,format='html',hash='aaaaaaaaaaaaaaaa'){
+ const download=`https://recursos.edutictac.es/api/packages/${id}/${hash}.zip`;
+ const play=`${VIEWER}/?url=${encodeURIComponent(download)}&embed=1`;
+ return {provider:'teacher-package',external_id:`teacher-package:${id}`,package_id:id,title,description:'Feta a classe',
+  subject:'Matematicas',educational_stage:'Primaria',educational_level:['Primaria'],language:['ca'],format,
+  play_url:play,source_url:play,download_url:download,owned:true,metadata_json:{size:2048,format}};
+}
+
+// Simula la API de paquets sobre el banc de proves: publica, llista, substitueix i retira.
+async function packagesApi(page){
+ const api={items:[],uploads:[]};
+ await page.route('**/api/teacher/packages**',async route=>{
+  const request=route.request(),path=new URL(request.url()).pathname,method=request.method();
+  if(path==='/api/teacher/packages'&&method==='GET')return route.fulfill({json:{items:api.items}});
+  if(path==='/api/teacher/packages'&&method==='POST'){
+   const headers=request.headers();api.uploads.push({headers,size:(request.postDataBuffer()||Buffer.alloc(0)).length});
+   if(decodeURIComponent(headers['x-upload-filename'])==='sense-biblioteques.h5p')return route.fulfill({status:422,json:{detail:'h5p_missing_libraries'}});
+   const item=packageItem('pkg-'+api.items.length+'-abcdefghij',decodeURIComponent(headers['x-upload-title']||'')||'Sense títol');
+   api.items.push(item);return route.fulfill({status:201,json:item});
+  }
+  const id=path.split('/')[4];
+  if(path.endsWith('/file')&&method==='POST'){
+   const index=api.items.findIndex(item=>item.package_id===id);api.items[index]=packageItem(id,api.items[index].title,'html','bbbbbbbbbbbbbbbb');
+   return route.fulfill({json:api.items[index]});
+  }
+  if(method==='DELETE'){api.items=api.items.filter(item=>item.package_id!==id);return route.fulfill({status:204,body:''});}
+  return route.fulfill({status:404,json:{detail:'not found'}});
+ });
+ await page.route(/\/api\/resources\?provider=teacher-package/,route=>route.fulfill({json:{items:api.items,total:api.items.length}}));
+ await page.route(`${VIEWER}/**`,route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Visor</title><p id="visor">Visor</p>'}));
+ return api;
+}
+
+test('docent publica un HTML: apareix al catàleg, s’obri al visor, es substitueix i es retira',async({page})=>{
+ await bank(page,{teacher:true});const api=await packagesApi(page);
+ await page.locator('#publishPackageBtn').click();
+ await expect(page.locator('#packageDialog')).toBeVisible();await expect(page.locator('#packageMineEmpty')).toBeVisible();
+ await page.locator('#packageFile').setInputFiles({name:'fraccions.html',mimeType:'text/html',buffer:Buffer.from('<!doctype html><title>Fraccions</title>')});
+ await page.locator('#packageTitle').fill('Fraccions àgils');
+ await page.locator('#packageArea').selectOption('Matematicas');await page.locator('#packageStage').selectOption('Primaria');
+ await page.locator('#packageSendBtn').click();
+ await expect(page.locator('#packageFeedback')).toHaveClass(/error/);expect(api.uploads).toHaveLength(0);
+ await page.locator('#packageConfirm').check();await page.locator('#packageSendBtn').click();
+ await expect(page.locator('#packageFeedback')).toHaveClass(/ok/);
+ const headers=api.uploads[0].headers;
+ expect(decodeURIComponent(headers['x-upload-title'])).toBe('Fraccions àgils');
+ expect(headers['x-upload-subject']).toBe('Matematicas');expect(headers['x-upload-stage']).toBe('Primaria');
+ expect(headers['x-upload-license']).toBe(encodeURIComponent('CC BY-SA'));
+ await expect(page.locator('#packageMineList li')).toHaveCount(1);
+
+ await page.locator('#packageCancelBtn').click();
+ const card=page.locator('#grid article',{hasText:'Fraccions àgils'});await expect(card).toBeVisible();
+ await expect(card.locator('.tag.format')).toHaveText('HTML');
+ await card.locator('button.card-image-link').click();
+ const frame=page.locator('#iframeContainer iframe');
+ await expect(frame).toHaveAttribute('src',new RegExp('^'+VIEWER.replace(/\./g,'\\.')+'/\\?url=.*aaaaaaaaaaaaaaaa\\.zip.*&embed=1$'));
+ await page.locator('#iframeClose').click();
+
+ await page.locator('#publishPackageBtn').click();await expect(page.locator('#packageMineList li')).toHaveCount(1);
+ await page.locator('#packageMineList button',{hasText:'Substituir'}).click();
+ await page.locator('#packageReplaceFile').setInputFiles({name:'v2.html',mimeType:'text/html',buffer:Buffer.from('<p>v2</p>')});
+ await expect(page.locator('#packageFeedback')).toContainText('substituït');
+ expect(api.items[0].download_url).toContain('bbbbbbbbbbbbbbbb');
+ page.once('dialog',dialog=>dialog.accept());
+ await page.locator('#packageMineList button',{hasText:'Retirar'}).click();
+ await expect(page.locator('#packageMineEmpty')).toBeVisible();
+ await page.locator('#packageCancelBtn').click();
+ await expect(page.locator('#grid article',{hasText:'Fraccions àgils'})).toHaveCount(0);
+});
+
+test('errors: format, mida i H5P sense biblioteques es mostren traduïts',async({page})=>{
+ await bank(page,{teacher:true});const api=await packagesApi(page);
+ await page.locator('#publishPackageBtn').click();await page.locator('#packageConfirm').check();
+ await page.locator('#packageFile').setInputFiles({name:'apunts.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF')});
+ await expect(page.locator('#packageFeedback')).toContainText('Format no admés');
+ await page.locator('#packageFile').setInputFiles({name:'gran.zip',mimeType:'application/zip',buffer:Buffer.alloc(20*1024*1024+1)});
+ await expect(page.locator('#packageFeedback')).toContainText('20 MB');
+ await page.locator('#packageSendBtn').click();expect(api.uploads).toHaveLength(0);
+ await page.locator('#packageFile').setInputFiles({name:'sense-biblioteques.h5p',mimeType:'application/zip',buffer:Buffer.from('PK')});
+ await page.locator('#packageSendBtn').click();
+ await expect(page.locator('#packageFeedback')).toContainText('biblioteques');
+});
+
+test('sense sessió de docent no apareix el botó de publicar',async({page})=>{
+ await bank(page);await packagesApi(page);
+ await expect(page.locator('#submitActivityBtn')).toBeVisible();
+ await expect(page.locator('#publishPackageBtn')).toHaveCount(0);
+});

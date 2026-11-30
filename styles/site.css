@@ -782,6 +782,27 @@ select:focus {
   margin-top: 1rem;
 }
 
+/* Publicar un recurso propio (paquetes HTML, ZIP, SCORM, ELPX, H5P) */
+.package-dialog { width: min(640px, 96vw); max-height: 92vh; overflow-y: auto; }
+.package-intro { margin: -0.4rem 0 1rem; color: var(--muted, #5b6478); font-size: 0.92rem; }
+.package-dialog fieldset.submit-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
+.package-dialog .submit-fields label { display: grid; gap: 0.3rem; }
+.package-dialog .submit-fields small { color: var(--muted, #5b6478); font-size: 0.82rem; }
+.package-dialog .submit-fields input[type="file"] { padding: 0.5rem; }
+.package-licenses { border: 1px solid #ddb875; border-radius: 10px; padding: 0.6rem 0.75rem; margin: 0; display: grid; gap: 0.45rem; }
+.package-licenses legend { padding: 0 0.3rem; font-weight: 600; }
+.package-dialog .submit-fields .package-license,
+.package-dialog .submit-fields .package-confirm { display: flex; gap: 0.55rem; align-items: flex-start; font-size: 0.9rem; }
+.package-dialog .submit-fields .package-license input,
+.package-dialog .submit-fields .package-confirm input { width: auto; min-height: 0; margin-top: 0.2rem; flex: none; }
+.package-mine { margin-top: 1.4rem; border-top: 1px solid #eadcbd; padding-top: 1rem; }
+.package-mine h3 { margin: 0 0 0.6rem; font-size: 1rem; }
+.package-mine ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.package-mine li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.6rem; }
+.package-mine-title { font-weight: 600; flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+.package-mine-size { color: var(--muted, #5b6478); font-size: 0.85rem; }
+.package-mine-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; width: 100%; }
+
 .flash-dialog {
   border: none;
   border-radius: 18px;

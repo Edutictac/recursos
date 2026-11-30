@@ -229,3 +229,46 @@ export async function studentLogin({ publicCode, pin }) {
 export async function studentLogout() {
   return api("/student/logout", { method: "POST" });
 }
+
+// --- Paquetes web del profesorado (HTML, ZIP, SCORM, ELPX, H5P) ---
+export const PACKAGE_MAX_BYTES = 20 * 1024 * 1024;
+export const PACKAGE_EXTENSIONS = [".html", ".htm", ".zip", ".elpx", ".h5p"];
+
+async function packageRequest(path, { method = "GET", file, fields = {} } = {}) {
+  const headers = {};
+  if (file) {
+    headers["Content-Type"] = "application/octet-stream";
+    headers["X-Upload-Filename"] = encodeURIComponent(file.name);
+    for (const [key, value] of Object.entries(fields)) {
+      const text = String(value || "").trim();
+      if (text) headers["X-Upload-" + key] = encodeURIComponent(text);
+    }
+  }
+  const res = await fetch(API_BASE + path, {
+    method, credentials: "same-origin", cache: "no-store", headers, body: file || undefined,
+  });
+  if (!res.ok) {
+    let code = "";
+    try { code = (await res.json()).detail || ""; } catch { /* respuesta sin JSON */ }
+    const error = new Error(`API ${path} -> ${res.status}`);
+    error.status = res.status; error.code = typeof code === "string" ? code : "";
+    throw error;
+  }
+  return res.status === 204 ? null : res.json();
+}
+
+export function listMyPackages() {
+  return packageRequest("/teacher/packages").then((data) => data?.items || []);
+}
+
+export function uploadPackage(file, fields) {
+  return packageRequest("/teacher/packages", { method: "POST", file, fields });
+}
+
+export function replacePackageFile(packageId, file) {
+  return packageRequest(`/teacher/packages/${encodeURIComponent(packageId)}/file`, { method: "POST", file });
+}
+
+export function deletePackage(packageId) {
+  return packageRequest(`/teacher/packages/${encodeURIComponent(packageId)}`, { method: "DELETE" });
+}

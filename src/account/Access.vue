@@ -3,7 +3,7 @@ import {ref, shallowRef, nextTick, onMounted, onBeforeUnmount} from 'vue';
 import {i18n, getLang} from '/scripts/i18n.js';
 import {authMe, studentLogin, studentLogout} from '/scripts/api.js';
 import {state} from '/scripts/state.js';
-const props=defineProps({onSessionChange:Function,onPropose:Function,onBusy:Function});
+const props=defineProps({onSessionChange:Function,onPropose:Function,onPublishPackage:Function,onBusy:Function});
 const context=shallowRef({backendMode:'local',epoch:-1,language:getLang()});
 const identity=ref({}), busy=ref(false), checking=ref(false), feedback=ref(''), error=ref(false);
 const dialog=ref(), codeInput=ref(), code=ref(''), pin=ref('');
@@ -60,6 +60,7 @@ defineExpose({setContext});
         <a v-if="!checking && !identity.central" id="loginBtn" class="btn-auth secondary" @click="event=>{if(busy)event.preventDefault();}" :aria-disabled="busy" :href="identity.logged_in?'/api/auth/logout':'/api/auth/login'">{{t(identity.logged_in?'logout_btn':'login_btn')}}</a>
         <button v-if="!identity.central && !identity.student_logged_in" id="studentLoginBtn" class="btn-auth secondary" :disabled="busy||checking" @click="open">{{t('student_login_btn')}}</button>
         <button v-else-if="!identity.central" id="studentLogoutBtn" class="btn-auth secondary" :disabled="busy||checking" @click="logout">{{t('student_logout_btn',identity.student_code||'')}}</button>
+        <button v-if="identity.logged_in&&!identity.student_logged_in" id="publishPackageBtn" class="btn-auth" :disabled="busy||checking" @click="props.onPublishPackage?.()">{{t('package_btn')}}</button>
         <button id="submitActivityBtn" class="btn-auth secondary" :disabled="busy||checking" @click="props.onPropose()">{{t('submit_btn')}}</button>
       </div>
       <p v-if="feedback==='session_error'" role="alert">{{t(feedback)}}</p>
