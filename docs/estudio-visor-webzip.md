@@ -142,6 +142,12 @@ subdominio basta si se cumple eso; conviene comprobarlo con un test.
 
 ## Estado
 
-- **Fase 1 hecha.** Fork `~/github/web/visor-webzip`, commit `807d85a`, ADR 3 del
-  fork. Desplegado en `/var/www/visor` del VPS con certificado propio. Sin
-  peticiones a terceros, comprobado con Playwright.
+- **Fase 1 hecha.** Fork `~/github/web/visor-webzip`, commit `807d85a` (GitHub y
+  Forgejo `Edutictac/visor-webzip`), ADR 3 del fork. Desplegado en `/var/www/visor`
+  del VPS con certificado propio. Sin peticiones a terceros, comprobado con Playwright.
+- **Fase 2 hecha.** `recursos-api` `117ac33`: `app/packages.py`, proveedor
+  `teacher-package`, 14 tests. Detalle en el README de la API.
+- **Fase 3 hecha.** `recursos` `6e83b09`: botón «Publicar un recurso», diálogo
+  `src/account/PackageUpload.vue` con «Mis recursos publicados» (abrir, sustituir,
+  retirar) y apertura de las tarjetas en el visor. Test `tests/browser/packages.spec.js`.
+- **Pendiente:** fase 4 (runtime SCORM en el visor) y monitor de disponibilidad.
