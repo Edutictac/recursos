@@ -1,4 +1,4 @@
-const CACHE_NAME = "recursos-v1.28.1-search";
+const CACHE_NAME = "recursos-v1.28.2-package-guide";
 const APP_SHELL = [
   "./",
   "./index.html",

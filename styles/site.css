@@ -795,6 +795,14 @@ select:focus {
 .package-dialog .submit-fields .package-confirm { display: flex; gap: 0.55rem; align-items: flex-start; font-size: 0.9rem; }
 .package-dialog .submit-fields .package-license input,
 .package-dialog .submit-fields .package-confirm input { width: auto; min-height: 0; margin-top: 0.2rem; flex: none; }
+.package-guide { border: 1px solid #eadcbd; border-radius: 10px; padding: 0.5rem 0.75rem; background: #fffcf3; font-size: 0.88rem; }
+.package-guide summary { cursor: pointer; font-weight: 600; }
+.package-guide dl { margin: 0.6rem 0 0; display: grid; gap: 0.15rem 0.75rem; grid-template-columns: max-content 1fr; }
+.package-guide dt { font-weight: 600; }
+.package-guide dd { margin: 0; }
+.package-guide-subtitle { margin: 0.7rem 0 0.3rem; font-weight: 600; }
+.package-guide ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.25rem; }
+@media (max-width: 520px) { .package-guide dl { grid-template-columns: 1fr; } .package-guide dd { margin-bottom: 0.35rem; } }
 .package-mine { margin-top: 1.4rem; border-top: 1px solid #eadcbd; padding-top: 1rem; }
 .package-mine h3 { margin: 0 0 0.6rem; font-size: 1rem; }
 .package-mine ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }

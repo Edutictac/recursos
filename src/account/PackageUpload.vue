@@ -88,6 +88,14 @@ defineExpose({setContext,open});
     <form id="packageForm" @submit.prevent="submit">
       <fieldset class="submit-fields" :disabled="busy">
         <label><span>{{t('package_field_file')}}</span><input ref="fileInput" id="packageFile" type="file" :accept="accept" required @change="pick" /><small>{{t('package_field_file_help')}}</small></label>
+        <details id="packageGuide" class="package-guide">
+          <summary>{{t('package_guide_title')}}</summary>
+          <dl>
+            <template v-for="kind in ['html','zip','scorm','elpx','h5p']" :key="kind"><dt>{{t('package_guide_'+kind+'_name')}}</dt><dd>{{t('package_guide_'+kind)}}</dd></template>
+          </dl>
+          <p class="package-guide-subtitle">{{t('package_guide_tips_title')}}</p>
+          <ul><li v-for="tip in ['index','paths','case','browser','external','limits']" :key="tip">{{t('package_guide_tip_'+tip)}}</li></ul>
+        </details>
         <label><span>{{t('package_field_title')}}</span><input id="packageTitle" v-model="draft.title" maxlength="200" /><small>{{t('package_field_title_help')}}</small></label>
         <label><span>{{t('package_field_description')}}</span><textarea id="packageDescription" v-model="draft.description" rows="3" maxlength="2000"></textarea></label>
         <label><span>{{t('area_label')}}</span><select id="packageArea" v-model="draft.area"><option value="">—</option><option v-for="area in areas" :key="area" :value="area">{{areaLabel(area)}}</option></select></label>

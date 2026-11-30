@@ -39,6 +39,10 @@ test('docent publica un HTML: apareix al catàleg, s’obri al visor, es substit
  await bank(page,{teacher:true});const api=await packagesApi(page);
  await page.locator('#publishPackageBtn').click();
  await expect(page.locator('#packageDialog')).toBeVisible();await expect(page.locator('#packageMineEmpty')).toBeVisible();
+ const guide=page.locator('#packageGuide');await expect(guide.locator('summary')).toHaveText('Què puc pujar?');
+ await expect(guide.locator('dl')).not.toBeVisible();await guide.locator('summary').click();
+ await expect(guide.locator('dt')).toHaveCount(5);await expect(guide).toContainText('index.html');await expect(guide).toContainText('funcione bé');
+ await guide.locator('summary').click();
  await page.locator('#packageFile').setInputFiles({name:'fraccions.html',mimeType:'text/html',buffer:Buffer.from('<!doctype html><title>Fraccions</title>')});
  await page.locator('#packageTitle').fill('Fraccions àgils');
  await page.locator('#packageArea').selectOption('Matematicas');await page.locator('#packageStage').selectOption('Primaria');
