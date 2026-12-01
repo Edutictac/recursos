@@ -106,7 +106,26 @@ test('títols i notes amb HTML queden inerts i URL executables no creen enllaço
  await bank(page,{items:[{title:'<img src=x onerror="window.bad=true">',notes:'<script>bad()</script>',url:'javascript:alert(1)',image:'javascript:alert(1)',area:'General'}]});
  await expect(page.locator('#grid h3')).toContainText('<img src=x');await expect(page.locator('#grid h3 img')).toHaveCount(0);
  await expect(page.locator('.card-image-link')).not.toHaveAttribute('href',/javascript:/);
+ await expect(page.locator('.activity-link')).toHaveCount(0);
  expect(await page.evaluate(()=>window.bad)).toBeUndefined();
+});
+
+test('cada activitat ofereix un enllaç directe, també les que utilitzen reproductor',async({page})=>{
+ const items=[
+  {title:'Web',url:'https://games.example.test/a'},
+  {title:'JClic',format:'jclic',url:'/jclic.html?project=https%3A%2F%2Fexample.test%2Fa.jclic.zip'},
+  {title:'Flash',flash:true,url:'/assets/flash/test.swf'},
+ ];
+ await bank(page,{items});
+ const links=page.locator('#grid .activity-link');await expect(links).toHaveCount(3);
+ await expect(links.nth(0)).toHaveAttribute('href','https://games.example.test/a');
+ await expect(links.nth(1)).toHaveAttribute('href',/\/jclic\.html\?project=/);
+ await expect(links.nth(2)).toHaveAttribute('href',/\/flash\.html\?url=/);
+ await expect(links.nth(2)).toHaveAttribute('target','_blank');
+ await page.addInitScript(()=>{window.RufflePlayer={newest:()=>({createPlayer:()=>{const el=document.createElement('div');el.load=async ({url})=>{window.flashUrl=url;};return el;}})};});
+ await page.route('**/assets/ruffle/ruffle.js',route=>route.fulfill({body:''}));
+ await page.goto(await links.nth(2).getAttribute('href'));
+ await expect.poll(()=>page.evaluate(()=>window.flashUrl)).toBe('http://127.0.0.1:18086/assets/flash/test.swf');
 });
 
 test('un canvi de sessió descarta una resposta antiga de valoració',async({page})=>{

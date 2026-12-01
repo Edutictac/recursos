@@ -22,6 +22,14 @@ const healthText=computed(()=> !health.value ? i18n('not_checked') : health.valu
 const image=computed(()=>safeUrl(props.game.image)||DEFAULT_GAME_IMAGE);
 const url=computed(()=>safeUrl(props.game.url));
 function safeUrl(raw) { if(!raw)return '';try{const u=new URL(raw,window.location.href);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:'';}catch{return '';}}
+const activityUrl=computed(()=>{
+  if(!url.value)return '';
+  if(!props.game.flash)return url.value;
+  const player=new URL('/flash.html',window.location.origin);
+  player.searchParams.set('url',url.value);
+  player.searchParams.set('title',props.game.title||'');
+  return player.href;
+});
 const embedded=computed(()=>props.game.flash||props.game.provider==='teacher-package'||['jclic','eduhoot','llibres','educrea'].includes(props.game.format));
 function open() {
   if(!url.value)return;
@@ -45,6 +53,7 @@ async function action(type,value) {
     <button v-if="embedded" type="button" class="card-image-link" :title="i18n(game.flash?'play_ruffle':'open_game')" :aria-label="i18n(game.flash?'play_ruffle':'open_game')" :disabled="!url" @click="open"><img class="card-image" :src="fallback?DEFAULT_GAME_IMAGE:image" :alt="game.title||i18n('no_title')" loading="lazy" decoding="async" @error="fallback=true"></button>
     <a v-else class="card-image-link" :href="url||undefined" target="_blank" rel="noreferrer noopener" :title="i18n('open_game')" :aria-label="i18n('open_game')"><img class="card-image" :src="fallback?DEFAULT_GAME_IMAGE:image" :alt="game.title||i18n('no_title')" loading="lazy" decoding="async" @error="fallback=true"></a>
     <div class="card-head"><h3>{{ title }}</h3><div class="card-actions">
+      <a v-if="activityUrl" class="activity-link" :href="activityUrl" target="_blank" rel="noreferrer noopener" :title="i18n('activity_link')" :aria-label="i18n('activity_link')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l3-3A5 5 0 0 0 13 3l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 21l1.7-1.7"/></svg></a>
       <button type="button" class="fav-btn" :class="{active:favorite}" :title="i18n(favorite?'favorite_remove':'favorite_add')" :aria-label="i18n(favorite?'favorite_remove':'favorite_add')" :aria-pressed="favorite" :disabled="context.sessionChanging||pending" @click="action('favorite')">❤</button>
       <button v-if="remote" type="button" class="report-btn" :class="{active:reported}" :title="i18n(reported?'report_broken_active':'report_broken')" :aria-label="i18n(reported?'report_broken_active':'report_broken')" :disabled="context.sessionChanging||pending||reported" @click="action('report')">⚠</button>
       <button v-if="remote&&context.isAdmin" type="button" class="admin-hide-btn" :title="i18n('admin_hide_resource')" :aria-label="i18n('admin_hide_resource')" :disabled="context.sessionChanging||pending" @click="action('hide')">×</button>
@@ -52,6 +61,7 @@ async function action(type,value) {
     </div></div>
     <div class="meta">
       <span v-if="game._isSubmission" class="tag submission">{{ i18n('submission_badge') }}</span>
+      <span v-if="game.provider==='teacher-package'" class="tag submission">{{ i18n('teacher_publication') }}</span>
       <span class="tag">{{ areaLabel(game.area||'General') }}</span>
       <span v-for="level in game.levels||(game.level?[game.level]:[i18n('no_level')])" :key="level" class="tag">{{ levelLabel(level) }}</span>
       <span class="tag lang">{{ gameLanguageText(game)||i18n('catalogue_no_language') }}</span>

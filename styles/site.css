@@ -361,6 +361,7 @@ select:focus {
   flex-shrink: 0;
 }
 
+.activity-link,
 .fav-btn,
 .admin-hide-btn {
   border: 1px solid #e6c993;
@@ -377,6 +378,16 @@ select:focus {
   cursor: pointer;
   transition: transform 120ms ease, background 120ms ease, color 120ms ease, border-color 120ms ease;
 }
+
+.activity-link {
+  color: #22577a;
+  background: #eef6fa;
+  border-color: #b7d4e4;
+}
+
+.activity-link svg { width: 1.1rem; height: 1.1rem; }
+.activity-link:hover { background: #dceef6; transform: translateY(-1px); }
+.activity-link:focus-visible { outline: 2px solid #22577a; outline-offset: 2px; }
 
 .fav-btn:hover {
   transform: translateY(-1px);

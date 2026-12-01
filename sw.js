@@ -1,7 +1,8 @@
-const CACHE_NAME = "recursos-v1.28.2-package-guide";
+const CACHE_NAME = "recursos-v1.28.3-activity-links";
 const APP_SHELL = [
   "./",
   "./index.html",
+  "./flash.html",
   "./manifest.json",
   "./robots.txt",
   "./sitemap.xml",
@@ -16,6 +17,7 @@ const APP_SHELL = [
   "./scripts/url-state.js",
   "./scripts/sw-manager.js",
   "./scripts/flash.js",
+  "./scripts/flash-player.js",
   "./scripts/jclic.js",
   "./scripts/external.js",
   "./assets/ui/catalogue.js",

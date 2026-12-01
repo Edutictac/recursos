@@ -4,6 +4,8 @@ export const LANGS = ["es", "ca", "va", "en"];
 
 const strings = {
   es: {
+    activity_link: "Enlace de la actividad (abrir en otra pestaña)",
+    teacher_publication: "Publicado por docentes",
     package_guide_title: "¿Qué puedo subir?",
     package_guide_html_name: "HTML (.html)",
     package_guide_html: "Una página que lo lleva todo dentro, guardada en UTF-8. Ideal para aplicaciones hechas con IA.",
@@ -200,6 +202,8 @@ const strings = {
     footer_source: "Código fuente",
   },
   ca: {
+    activity_link: "Enllaç de l’activitat (obre en una altra pestanya)",
+    teacher_publication: "Publicat per docents",
     package_guide_title: "Què puc pujar?",
     package_guide_html_name: "HTML (.html)",
     package_guide_html: "Una pàgina que ho porta tot dins, guardada en UTF-8. Ideal per a aplicacions fetes amb IA.",
@@ -425,6 +429,8 @@ const strings = {
     favorite_remove: "Traure de favorits",
   },
   en: {
+    activity_link: "Activity link (open in a new tab)",
+    teacher_publication: "Published by teachers",
     package_guide_title: "What can I upload?",
     package_guide_html_name: "HTML (.html)",
     package_guide_html: "A self-contained page saved as UTF-8. Ideal for apps made with AI.",

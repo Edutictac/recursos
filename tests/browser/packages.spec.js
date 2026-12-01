@@ -76,6 +76,17 @@ test('docent publica un HTML: apareix al catàleg, s’obri al visor, es substit
  await expect(page.locator('#grid article',{hasText:'Fraccions àgils'})).toHaveCount(0);
 });
 
+test('una publicació docent és visible i es pot obrir sense sessió',async({page})=>{
+ await bank(page);const api=await packagesApi(page);
+ const item=packageItem('public-abcdefghij','Activitat pública');api.items.push(item);
+ await page.reload();
+ const card=page.locator('#grid article',{hasText:'Activitat pública'});await expect(card).toBeVisible();
+ await expect(card).toContainText('Publicat per docents');
+ await expect(card.locator('.activity-link')).toHaveAttribute('href',item.play_url);
+ await card.locator('.card-image-link').click();
+ await expect(page.locator('#iframeContainer iframe')).toHaveAttribute('src',item.play_url);
+});
+
 test('errors: format, mida i H5P sense biblioteques es mostren traduïts',async({page})=>{
  await bank(page,{teacher:true});const api=await packagesApi(page);
  await page.locator('#publishPackageBtn').click();await page.locator('#packageConfirm').check();
