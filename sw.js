@@ -1,4 +1,4 @@
-const CACHE_NAME = "recursos-v1.28.4-recent-activities";
+const CACHE_NAME = "recursos-v1.28.5-eduhoot-tab";
 const APP_SHELL = [
   "./",
   "./index.html",

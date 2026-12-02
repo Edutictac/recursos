@@ -186,7 +186,7 @@ for(const format of ['flash','jclic','eduhoot','h5p','scorm']){
  test(`el reproductor ${format} conserva la seua integració`,async({page})=>{
   const url=format==='jclic'?'/jclic.html?project=https%3A%2F%2Fexample.test%2Fproject.jclic.zip&title=Project':format==='flash'?'/assets/flash/test.swf':'/activity-view';
   await bank(page,{items:[{title:'Player test',url,format,flash:format==='flash'}]});
-  if(['h5p','scorm'].includes(format)){
+  if(['h5p','scorm','eduhoot'].includes(format)){
    await expect(page.locator('.card-image-link')).toHaveAttribute('target','_blank');
    await expect(page.locator('.card-image-link')).toHaveAttribute('rel','noreferrer noopener');return;
   }

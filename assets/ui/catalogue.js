@@ -2939,7 +2939,6 @@ var Po = ["aria-busy"], Fo = [
 			return e.searchParams.set("url", D.value), e.searchParams.set("title", o.game.title || ""), e.href;
 		}), ie = $(() => o.game.flash || o.game.provider === "teacher-package" || [
 			"jclic",
-			"eduhoot",
 			"llibres",
 			"educrea"
 		].includes(o.game.format));

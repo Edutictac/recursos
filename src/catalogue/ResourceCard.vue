@@ -30,7 +30,7 @@ const activityUrl=computed(()=>{
   player.searchParams.set('title',props.game.title||'');
   return player.href;
 });
-const embedded=computed(()=>props.game.flash||props.game.provider==='teacher-package'||['jclic','eduhoot','llibres','educrea'].includes(props.game.format));
+const embedded=computed(()=>props.game.flash||props.game.provider==='teacher-package'||['jclic','llibres','educrea'].includes(props.game.format));
 function open() {
   if(!url.value)return;
   if(props.game.flash)openFlashDialog(url.value,props.game.title);
