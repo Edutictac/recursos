@@ -94,7 +94,7 @@ def test_public_service_worker_install_and_offline_shell(browser):
     cached = page.evaluate("""async () => (await (await caches.open('recursos-v1.24.4')).keys()).map(r => new URL(r.url).pathname)""")
     for path in ('/scripts/language-preference.js', '/assets/ui/catalogue.js', '/data/games.json'):
         assert path in cached
-    assert not any(path.startswith('/api/') and not path.startswith('/api/thumb') for path in cached)
+    assert not any(path.startswith('/api/') and not path.startswith(('/api/thumb', '/api/game-thumb/')) for path in cached)
     context.set_offline(True)
     page.reload()
     expect(page.locator('#grid article').first).to_be_visible(timeout=30000)

@@ -1,4 +1,4 @@
-const CACHE_NAME = "recursos-v1.28.5-eduhoot-tab";
+const CACHE_NAME = "recursos-v1.28.6-capture-thumbs";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -86,7 +86,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.pathname.startsWith("/api/thumb")) {
+  if (url.pathname.startsWith("/api/thumb") || url.pathname.startsWith("/api/game-thumb/")) {
     event.respondWith(cacheFirst(request));
     return;
   }
