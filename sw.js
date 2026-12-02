@@ -1,4 +1,4 @@
-const CACHE_NAME = "recursos-v1.28.3-activity-links";
+const CACHE_NAME = "recursos-v1.28.4-recent-activities";
 const APP_SHELL = [
   "./",
   "./index.html",

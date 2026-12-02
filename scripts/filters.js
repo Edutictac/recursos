@@ -135,7 +135,7 @@ export function getRatingForFilter(gameKeyValue, preferences = state) {
 
 export function computeFilteredGames(games, criteria, preferences = state) {
   const {
-    term, selectedLevel, selectedLanguage, selectedArea, selectedFormat, selectedApplication,
+    term, selectedLevel, selectedLanguage, selectedArea, selectedFormat, sort,
     onlyFavorites, onlySubmissions, onlyMine, onlyBroken, onlyReported, minRating,
   } = criteria;
   const termWords = searchWords(term);
@@ -159,7 +159,6 @@ export function computeFilteredGames(games, criteria, preferences = state) {
     if (selectedLevel && !gameLevels.includes(selectedLevel)) return false;
     if (selectedLanguage && !gameLanguages(game).includes(selectedLanguage)) return false;
     if (selectedArea && game.area !== selectedArea) return false;
-    if (selectedApplication && applicationLabel(game) !== selectedApplication) return false;
     if (selectedFormat && game.format !== selectedFormat) return false;
 
     if (termWords.length > 0) {
@@ -179,6 +178,13 @@ export function computeFilteredGames(games, criteria, preferences = state) {
 
     return true;
   });
+  if (sort === "recent") {
+    // indexed_at reflectix la data d'indexació al Banc, no la data de creació de la font.
+    return matches.map((game, index) => {
+      const date = typeof game.indexed_at === "string" ? Date.parse(game.indexed_at) : NaN;
+      return {game, index, date: Number.isFinite(date) ? date : -Infinity};
+    }).sort((a, b) => b.date - a.date || a.index - b.index).map(({game}) => game);
+  }
   if (!termWords.length) return matches;
   // Con búsqueda, primero los títulos que coinciden; el resto conserva el orden del catálogo.
   return matches

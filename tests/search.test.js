@@ -11,7 +11,7 @@ const preferences = {
   backendMode: "local",
 };
 const criteria = (term) => ({
-  term, selectedLevel: "", selectedLanguage: "", selectedArea: "", selectedFormat: "", selectedApplication: "",
+  term, selectedLevel: "", selectedLanguage: "", selectedArea: "", selectedFormat: "", sort: "",
   onlyFavorites: false, onlySubmissions: false, onlyMine: false, onlyBroken: false, onlyReported: false, minRating: 0,
 });
 const game = (title, notes = "") => ({title, notes, url: `https://example.test/${encodeURIComponent(title)}`, area: "Lengua", language: ["es"]});
@@ -44,4 +44,16 @@ test("las palabras largas siguen encontrándose dentro de otras y con erratas", 
 test("sin búsqueda se conserva el orden del catálogo", () => {
   const games = [game("Z"), game("A")];
   assert.deepEqual(titles(games, ""), ["Z", "A"]);
+});
+
+test("orden reciente combina filtros y deja fechas ausentes o inválidas al final", () => {
+  const games = [
+    {...game("Lectura antigua"), indexed_at: "2026-10-01T10:00:00Z"},
+    {...game("Lectura sin fecha"), indexed_at: "inválida"},
+    {...game("Lectura reciente"), indexed_at: "2026-12-01T10:00:00+00:00"},
+    {...game("Otra reciente"), indexed_at: "2026-12-02T10:00:00Z"},
+    {...game("Lectura sin fecha dos")},
+  ];
+  const result = computeFilteredGames(games, {...criteria("lectura"), sort: "recent"}, preferences);
+  assert.deepEqual(result.map(g => g.title), ["Lectura reciente", "Lectura antigua", "Lectura sin fecha", "Lectura sin fecha dos"]);
 });

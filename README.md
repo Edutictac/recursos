@@ -70,6 +70,12 @@ ja migrats. Els motors Flash/JClic i el lector de llibres es conserven.
 
 ## Gestió del catàleg
 
+El selector «Ordenar» permet mostrar primer els recursos indexats més recentment.
+Es combina amb la cerca i els altres filtres i es pot compartir amb `?sort=recent`.
+L'ordre usa `indexed_at` del Banc: les dates anteriors poden reflectir una
+actualització i les entrades sense data es mostren al final. El catàleg estàtic
+necessita una exportació de l'API que incloga aquest camp.
+
 El catàleg és `data/games.json`. Cada entrada té aquest format:
 
 ```json

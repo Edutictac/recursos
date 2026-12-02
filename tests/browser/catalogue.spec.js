@@ -212,26 +212,31 @@ test('una targeta d’un context anterior no envia favorits al context nou',asyn
 });
 
 
-test('Play té etiqueta pròpia, conserva H5P i filtra per aplicació amb enllaç compartible',async({page})=>{
+test('Play té etiqueta pròpia i conserva el filtre de format',async({page})=>{
  const play=Array.from({length:201},(_,i)=>({provider:'edutictac-play',external_id:'edutictac-play:'+i,title:'Play activity '+i,format:'h5p',play_url:'https://play.example.test/'+i,subject:'General'}));
  await bank(page,{items:[games[1]],play,books:[{provider:'edutictac-llibres',title:'Story',format:'llibres',play_url:'https://books.example.test/story'}]});
- await page.locator('#applicationFilter').selectOption('Play');
- await expect(page.locator('#resultCount')).toContainText('201');
- await expect(page.locator('#grid .tag.application')).toHaveText(Array(48).fill('Play'));
- await expect(page.locator('#grid .tag.format')).toHaveText(Array(48).fill('H5P'));
+ await expect(page.locator('#applicationFilter')).toHaveCount(0);
  await page.locator('#formatFilter').selectOption('h5p');
- expect(new URL(page.url()).searchParams.get('application')).toBe('Play');
- await page.reload();await expect(page.locator('#applicationFilter')).toHaveValue('Play');
- await expect(page.locator('#resultCount')).toContainText('201');
- await page.locator('#applicationFilter').selectOption('');
  await expect(page.locator('#resultCount')).toContainText('202');
- await page.locator('#formatFilter').selectOption('');
- await page.locator('#applicationFilter').selectOption('Llibres');
- await expect(page.locator('#grid article')).toHaveCount(1);
- await expect(page.locator('#grid h3')).toHaveText('Story');
- for(const [lang,label] of [['es','Aplicación'],['va','Aplicació'],['en','Application']]){
-  await page.locator('[data-lang='+lang+']').click();
-  await expect(page.locator('label').filter({has:page.locator('#applicationFilter')})).toContainText(label);
+ await expect(page.locator('#grid .tag.application').first()).toHaveText('Play');
+ await expect(page.locator('#grid .tag.format').last()).toHaveText('H5P');
+ await page.reload();await expect(page.locator('#formatFilter')).toHaveValue('h5p');
+});
+
+test('recents ordena dates del catàleg i de les fonts federades, conserva altres filtres i l’enllaç',async({page})=>{
+ const items=[{...games[0],title:'Sense data',title_ca:'Sense data'},{...games[1],title:'Antiga',title_ca:'Antiga',indexed_at:'2026-10-01T00:00:00Z'},{...games[3],title:'Nova',title_ca:'Nova',indexed_at:'2026-11-01T00:00:00Z'}];
+ const educrea=[{provider:'edutictac-educrea',external_id:'one',title:'Més nova',format:'h5p',play_url:'https://games.example.test/latest',subject:'Musica',indexed_at:'2026-12-01T00:00:00Z'}];
+ await bank(page,{items,educrea});
+ await expect(page.locator('#grid article')).toHaveCount(4);
+ await page.locator('#sortFilter').selectOption('recent');
+ await expect(page.locator('#grid h3')).toHaveText(['Més nova','Nova','Antiga','Sense data']);
+ await page.locator('#areaFilter').selectOption('Musica');
+ await expect(page.locator('#grid h3')).toHaveText(['Més nova','Nova','Antiga']);
+ expect(new URL(page.url()).searchParams.get('sort')).toBe('recent');
+ await page.reload();await expect(page.locator('#sortFilter')).toHaveValue('recent');
+ await expect(page.locator('#grid h3')).toHaveText(['Més nova','Nova','Antiga']);
+ for(const [lang,label] of [['es','Añadidas recientemente'],['ca','Afegides recentment'],['va','Afegides recentment'],['en','Recently added']]){
+  await page.locator('[data-lang='+lang+']').click();await expect(page.locator('#sortFilter option:checked')).toHaveText(label);
  }
 });
 

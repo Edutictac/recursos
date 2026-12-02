@@ -127,6 +127,7 @@ function federatedGame(resource) {
     image: resource.thumbnail_url || "",
     provider: resource.provider,
     external_id: resource.external_id,
+    indexed_at: resource.indexed_at || "",
     owned: resource.owned === true,
     _isFederated: true,
   };

@@ -3101,33 +3101,33 @@ var Po = ["aria-busy"], Fo = [
 			}, L(W(n)(d.value)), 9, cs)) : Q("", !0)
 		], 10, Po));
 	}
-}, us = ["placeholder"], ds = ["id", "onUpdate:modelValue"], fs = { value: "" }, ps = ["value"], ms = { value: 0 }, hs = ["value"], gs = { class: "check-wrap" }, _s = { class: "check-wrap" }, vs = {
+}, us = ["placeholder"], ds = ["id", "onUpdate:modelValue"], fs = { value: "" }, ps = ["value"], ms = ["aria-label", "title"], hs = { value: "" }, gs = { value: "recent" }, _s = { key: 0 }, vs = { value: 0 }, ys = ["value"], bs = { class: "check-wrap" }, xs = { class: "check-wrap" }, Ss = {
 	key: 0,
 	id: "mineOnlyLabel",
 	class: "check-wrap"
-}, ys = {
+}, Cs = {
 	key: 1,
 	id: "brokenOnlyLabel",
 	class: "check-wrap"
-}, bs = {
+}, ws = {
 	key: 2,
 	id: "reportedOnlyLabel",
 	class: "check-wrap"
-}, xs = { class: "results-head" }, Ss = { id: "resultCount" }, Cs = {
+}, Ts = { class: "results-head" }, Es = { id: "resultCount" }, Ds = {
 	key: 0,
 	role: "alert"
-}, ws = {
+}, Os = {
 	key: 1,
 	role: "status"
-}, Ts = ["aria-busy"], Es = { class: "load-more-wrap" }, Ds = {
+}, ks = ["aria-busy"], As = { class: "load-more-wrap" }, js = {
 	key: 2,
 	id: "emptyState",
 	class: "empty"
-}, Os = {
+}, Ms = {
 	__name: "Catalogue",
 	props: { onAction: Function },
-	setup(c, { expose: l }) {
-		let p = /* @__PURE__ */ gn({
+	setup(a, { expose: c }) {
+		let l = /* @__PURE__ */ gn({
 			games: [],
 			favorites: /* @__PURE__ */ new Set(),
 			userRatings: /* @__PURE__ */ new Map(),
@@ -3140,36 +3140,35 @@ var Po = ["aria-busy"], Fo = [
 			isTeacher: !1,
 			epoch: 0,
 			loading: !0
-		}), m = new URLSearchParams(location.search), h = /* @__PURE__ */ an({
-			term: m.get("q") || "",
-			selectedLevel: m.get("level") || "",
-			selectedLanguage: m.get("lang") || "",
-			selectedArea: m.get("area") || "",
-			selectedFormat: m.get("format") || "",
-			selectedApplication: m.get("application") || "",
-			minRating: Number(m.get("rating")) || 0,
-			onlyFavorites: m.get("fav") === "1",
-			onlySubmissions: m.get("submissions") === "1",
-			onlyMine: m.get("mine") === "1",
+		}), p = new URLSearchParams(location.search), m = /* @__PURE__ */ an({
+			term: p.get("q") || "",
+			selectedLevel: p.get("level") || "",
+			selectedLanguage: p.get("lang") || "",
+			selectedArea: p.get("area") || "",
+			selectedFormat: p.get("format") || "",
+			sort: p.get("sort") === "recent" ? "recent" : "",
+			minRating: Number(p.get("rating")) || 0,
+			onlyFavorites: p.get("fav") === "1",
+			onlySubmissions: p.get("submissions") === "1",
+			onlyMine: p.get("mine") === "1",
 			onlyBroken: !1,
 			onlyReported: !1
-		}), g = /* @__PURE__ */ U(48), _ = $(() => o(p.value.games, {
-			...h,
-			onlyMine: h.onlyMine && p.value.isTeacher
-		}, p.value)), v = $(() => _.value.slice(0, g.value)), y = $(() => ({
-			level: d(p.value.games),
-			language: u(p.value.games),
-			area: f(p.value.games, "area"),
-			format: f(p.value.games, "format"),
-			application: [...new Set(p.value.games.map(a).filter(Boolean))].sort()
+		}), h = /* @__PURE__ */ U(48), g = $(() => o(l.value.games, {
+			...m,
+			onlyMine: m.onlyMine && l.value.isTeacher
+		}, l.value)), _ = $(() => g.value.slice(0, h.value)), v = $(() => ({
+			level: d(l.value.games),
+			language: u(l.value.games),
+			area: f(l.value.games, "area"),
+			format: f(l.value.games, "format")
 		}));
-		function b(e) {
-			p.value = {
+		function y(e) {
+			l.value = {
 				...e,
 				language: t()
-			}, e.isAdmin || (h.onlyBroken = !1, h.onlyReported = !1);
+			}, e.isAdmin || (m.onlyBroken = !1, m.onlyReported = !1);
 		}
-		function x() {
+		function b() {
 			let e = new URLSearchParams(), t = new URLSearchParams(location.search).get("ui_lang");
 			[
 				"es",
@@ -3178,30 +3177,30 @@ var Po = ["aria-busy"], Fo = [
 				"en"
 			].includes(t) && e.set("ui_lang", t);
 			for (let [t, n] of Object.entries({
-				q: h.term.trim(),
-				level: h.selectedLevel,
-				lang: h.selectedLanguage,
-				area: h.selectedArea,
-				format: h.selectedFormat,
-				application: h.selectedApplication,
-				rating: h.minRating || "",
-				fav: h.onlyFavorites ? "1" : "",
-				submissions: h.onlySubmissions ? "1" : "",
-				mine: h.onlyMine ? "1" : ""
+				q: m.term.trim(),
+				level: m.selectedLevel,
+				lang: m.selectedLanguage,
+				area: m.selectedArea,
+				format: m.selectedFormat,
+				sort: m.sort,
+				rating: m.minRating || "",
+				fav: m.onlyFavorites ? "1" : "",
+				submissions: m.onlySubmissions ? "1" : "",
+				mine: m.onlyMine ? "1" : ""
 			})) n && e.set(t, n);
 			let n = location.pathname + (e.size ? "?" + e : "") + location.hash;
 			history.replaceState(null, "", n);
 		}
-		return ir(h, () => {
-			g.value = 48, x();
-		}), l({ setContext: b }), (t, a) => (Y(), X(J, null, [
+		return ir(m, () => {
+			h.value = 48, b();
+		}), c({ setContext: y }), (t, o) => (Y(), X(J, null, [
 			(Y(), Hi(_r, { to: "#catalogueFilters" }, [
 				Z("label", null, [Z("span", null, L(W(n)("search_label")), 1), K(Z("input", {
 					id: "searchInput",
-					"onUpdate:modelValue": a[0] ||= (e) => h.term = e,
+					"onUpdate:modelValue": o[0] ||= (e) => m.term = e,
 					type: "search",
 					placeholder: W(n)("search_placeholder")
-				}, null, 8, us), [[go, h.term]])]),
+				}, null, 8, us), [[go, m.term]])]),
 				(Y(!0), X(J, null, q([
 					{
 						id: "levelFilter",
@@ -3225,13 +3224,6 @@ var Po = ["aria-busy"], Fo = [
 						format: W(e)
 					},
 					{
-						id: "applicationFilter",
-						field: "selectedApplication",
-						options: "application",
-						label: "application",
-						format: (e) => e
-					},
-					{
 						id: "formatFilter",
 						field: "selectedFormat",
 						options: "format",
@@ -3240,89 +3232,99 @@ var Po = ["aria-busy"], Fo = [
 					}
 				], (e) => (Y(), X("label", { key: e.id }, [Z("span", null, L(W(n)(e.label + "_label")), 1), K(Z("select", {
 					id: e.id,
-					"onUpdate:modelValue": (t) => h[e.field] = t
-				}, [Z("option", fs, L(W(n)(e.label + "_all")), 1), (Y(!0), X(J, null, q(y.value[e.options], (t) => (Y(), X("option", {
+					"onUpdate:modelValue": (t) => m[e.field] = t
+				}, [Z("option", fs, L(W(n)(e.label + "_all")), 1), (Y(!0), X(J, null, q(v.value[e.options], (t) => (Y(), X("option", {
 					key: t,
 					value: t
-				}, L(e.format(t)), 9, ps))), 128))], 8, ds), [[bo, h[e.field]]])]))), 128)),
+				}, L(e.format(t)), 9, ps))), 128))], 8, ds), [[bo, m[e.field]]])]))), 128)),
+				Z("label", null, [
+					Z("span", null, L(W(n)("sort_label")), 1),
+					K(Z("select", {
+						id: "sortFilter",
+						"onUpdate:modelValue": o[1] ||= (e) => m.sort = e,
+						"aria-label": W(n)("sort_label"),
+						title: W(n)("sort_recent_help")
+					}, [Z("option", hs, L(W(n)("sort_default")), 1), Z("option", gs, L(W(n)("sort_recent")), 1)], 8, ms), [[bo, m.sort]]),
+					m.sort === "recent" ? (Y(), X("small", _s, L(W(n)("sort_recent_help")), 1)) : Q("", !0)
+				]),
 				Z("label", null, [Z("span", null, L(W(n)("rating_min_label")), 1), K(Z("select", {
 					id: "ratingFilter",
-					"onUpdate:modelValue": a[1] ||= (e) => h.minRating = e
-				}, [Z("option", ms, L(W(n)("rating_all_filter")), 1), (Y(), X(J, null, q(5, (e) => Z("option", {
+					"onUpdate:modelValue": o[2] ||= (e) => m.minRating = e
+				}, [Z("option", vs, L(W(n)("rating_all_filter")), 1), (Y(), X(J, null, q(5, (e) => Z("option", {
 					key: e,
 					value: e
-				}, L(e) + "★" + L(e < 5 ? "+" : ""), 9, hs)), 64))], 512), [[
+				}, L(e) + "★" + L(e < 5 ? "+" : ""), 9, ys)), 64))], 512), [[
 					bo,
-					h.minRating,
+					m.minRating,
 					void 0,
 					{ number: !0 }
 				]])]),
-				Z("label", gs, [K(Z("input", {
+				Z("label", bs, [K(Z("input", {
 					id: "favoritesOnly",
-					"onUpdate:modelValue": a[2] ||= (e) => h.onlyFavorites = e,
+					"onUpdate:modelValue": o[3] ||= (e) => m.onlyFavorites = e,
 					type: "checkbox"
-				}, null, 512), [[_o, h.onlyFavorites]]), Z("span", null, L(W(n)("favorites_only")), 1)]),
-				Z("label", _s, [K(Z("input", {
+				}, null, 512), [[_o, m.onlyFavorites]]), Z("span", null, L(W(n)("favorites_only")), 1)]),
+				Z("label", xs, [K(Z("input", {
 					id: "submissionsOnly",
-					"onUpdate:modelValue": a[3] ||= (e) => h.onlySubmissions = e,
+					"onUpdate:modelValue": o[4] ||= (e) => m.onlySubmissions = e,
 					type: "checkbox"
-				}, null, 512), [[_o, h.onlySubmissions]]), Z("span", null, L(W(n)("submissions_only")), 1)]),
-				p.value.isTeacher ? (Y(), X("label", vs, [K(Z("input", {
+				}, null, 512), [[_o, m.onlySubmissions]]), Z("span", null, L(W(n)("submissions_only")), 1)]),
+				l.value.isTeacher ? (Y(), X("label", Ss, [K(Z("input", {
 					id: "mineOnly",
-					"onUpdate:modelValue": a[4] ||= (e) => h.onlyMine = e,
+					"onUpdate:modelValue": o[5] ||= (e) => m.onlyMine = e,
 					type: "checkbox"
-				}, null, 512), [[_o, h.onlyMine]]), Z("span", null, L(W(n)("mine_only")), 1)])) : Q("", !0),
-				p.value.isAdmin ? (Y(), X("label", ys, [K(Z("input", {
+				}, null, 512), [[_o, m.onlyMine]]), Z("span", null, L(W(n)("mine_only")), 1)])) : Q("", !0),
+				l.value.isAdmin ? (Y(), X("label", Cs, [K(Z("input", {
 					id: "brokenOnly",
-					"onUpdate:modelValue": a[5] ||= (e) => h.onlyBroken = e,
+					"onUpdate:modelValue": o[6] ||= (e) => m.onlyBroken = e,
 					type: "checkbox"
-				}, null, 512), [[_o, h.onlyBroken]]), Z("span", null, L(W(n)("broken_only")), 1)])) : Q("", !0),
-				p.value.isAdmin ? (Y(), X("label", bs, [K(Z("input", {
+				}, null, 512), [[_o, m.onlyBroken]]), Z("span", null, L(W(n)("broken_only")), 1)])) : Q("", !0),
+				l.value.isAdmin ? (Y(), X("label", ws, [K(Z("input", {
 					id: "reportedOnly",
-					"onUpdate:modelValue": a[6] ||= (e) => h.onlyReported = e,
+					"onUpdate:modelValue": o[7] ||= (e) => m.onlyReported = e,
 					type: "checkbox"
-				}, null, 512), [[_o, h.onlyReported]]), Z("span", null, L(W(n)("reported_only")), 1)])) : Q("", !0)
+				}, null, 512), [[_o, m.onlyReported]]), Z("span", null, L(W(n)("reported_only")), 1)])) : Q("", !0)
 			])),
-			Z("div", xs, [Z("h2", null, L(W(n)("section_title")), 1), Z("p", Ss, L(W(n)("result_count", _.value.length, p.value.games.length)), 1)]),
-			p.value.error ? (Y(), X("p", Cs, L(W(n)("catalogue_load_error")), 1)) : Q("", !0),
-			p.value.loading ? (Y(), X("p", ws, L(W(n)("catalogue_loading")), 1)) : Q("", !0),
+			Z("div", Ts, [Z("h2", null, L(W(n)("section_title")), 1), Z("p", Es, L(W(n)("result_count", g.value.length, l.value.games.length)), 1)]),
+			l.value.error ? (Y(), X("p", Ds, L(W(n)("catalogue_load_error")), 1)) : Q("", !0),
+			l.value.loading ? (Y(), X("p", Os, L(W(n)("catalogue_loading")), 1)) : Q("", !0),
 			Z("div", {
 				id: "grid",
 				class: "grid",
 				"aria-live": "polite",
-				"aria-busy": p.value.loading
-			}, [(Y(!0), X(J, null, q(v.value, (e, t) => (Y(), Hi(ls, {
-				key: p.value.epoch + ":" + W(s)(e) + ":" + t,
+				"aria-busy": l.value.loading
+			}, [(Y(!0), X(J, null, q(_.value, (e, t) => (Y(), Hi(ls, {
+				key: l.value.epoch + ":" + W(s)(e) + ":" + t,
 				game: e,
-				context: p.value,
-				"on-action": c.onAction
+				context: l.value,
+				"on-action": a.onAction
 			}, null, 8, [
 				"game",
 				"context",
 				"on-action"
-			]))), 128))], 8, Ts),
-			Z("div", Es, [_.value.length > v.value.length ? (Y(), X("button", {
+			]))), 128))], 8, ks),
+			Z("div", As, [g.value.length > _.value.length ? (Y(), X("button", {
 				key: 0,
 				id: "loadMoreBtn",
 				class: "btn-load-more",
 				type: "button",
-				onClick: a[7] ||= (e) => g.value += 48
-			}, L(W(n)("load_more", _.value.length - v.value.length)), 1)) : Q("", !0)]),
-			!_.value.length && !p.value.loading ? (Y(), X("p", Ds, L(W(n)("empty")), 1)) : Q("", !0)
+				onClick: o[8] ||= (e) => h.value += 48
+			}, L(W(n)("load_more", g.value.length - _.value.length)), 1)) : Q("", !0)]),
+			!g.value.length && !l.value.loading ? (Y(), X("p", js, L(W(n)("empty")), 1)) : Q("", !0)
 		], 64));
 	}
-}, ks = {
+}, Ns = {
 	key: 0,
 	id: "authPanel",
 	class: "auth-panel",
 	"aria-live": "polite"
-}, As = { class: "auth-actions" }, js = ["aria-disabled", "href"], Ms = ["disabled"], Ns = ["disabled"], Ps = ["disabled"], Fs = ["disabled"], Is = {
+}, Ps = { class: "auth-actions" }, Fs = ["aria-disabled", "href"], Is = ["disabled"], Ls = ["disabled"], Rs = ["disabled"], zs = ["disabled"], Bs = {
 	key: 0,
 	role: "alert"
-}, Ls = {
+}, Vs = {
 	id: "studentDialogTitle",
 	class: "submit-dialog-title"
-}, Rs = { class: "submit-fields" }, zs = ["disabled"], Bs = ["disabled"], Vs = ["role"], Hs = { class: "submit-actions" }, Us = ["disabled"], Ws = {
+}, Hs = { class: "submit-fields" }, Us = ["disabled"], Ws = ["disabled"], Gs = ["role"], Ks = { class: "submit-actions" }, qs = ["disabled"], Js = {
 	__name: "Access",
 	props: {
 		onSessionChange: Function,
@@ -3406,7 +3408,7 @@ var Po = ["aria-busy"], Fo = [
 		}), Fr(() => {
 			E(), window.removeEventListener("pagehide", E), window.removeEventListener("pageshow", D);
 		}), r({ setContext: ee }), (e, t) => (Y(), X(J, null, [
-			(Y(), Hi(_r, { to: "#authMount" }, [a.value.backendMode === "remote" ? (Y(), X("div", ks, [Z("div", As, [
+			(Y(), Hi(_r, { to: "#authMount" }, [a.value.backendMode === "remote" ? (Y(), X("div", Ns, [Z("div", Ps, [
 				!c.value && !o.value.central ? (Y(), X("a", {
 					key: 0,
 					id: "loginBtn",
@@ -3416,34 +3418,34 @@ var Po = ["aria-busy"], Fo = [
 					},
 					"aria-disabled": s.value,
 					href: o.value.logged_in ? "/api/auth/logout" : "/api/auth/login"
-				}, L(v(o.value.logged_in ? "logout_btn" : "login_btn")), 9, js)) : Q("", !0),
+				}, L(v(o.value.logged_in ? "logout_btn" : "login_btn")), 9, Fs)) : Q("", !0),
 				!o.value.central && !o.value.student_logged_in ? (Y(), X("button", {
 					key: 1,
 					id: "studentLoginBtn",
 					class: "btn-auth secondary",
 					disabled: s.value || c.value,
 					onClick: te
-				}, L(v("student_login_btn")), 9, Ms)) : o.value.central ? Q("", !0) : (Y(), X("button", {
+				}, L(v("student_login_btn")), 9, Is)) : o.value.central ? Q("", !0) : (Y(), X("button", {
 					key: 2,
 					id: "studentLogoutBtn",
 					class: "btn-auth secondary",
 					disabled: s.value || c.value,
 					onClick: ne
-				}, L(v("student_logout_btn", o.value.student_code || "")), 9, Ns)),
+				}, L(v("student_logout_btn", o.value.student_code || "")), 9, Ls)),
 				o.value.logged_in && !o.value.student_logged_in ? (Y(), X("button", {
 					key: 3,
 					id: "publishPackageBtn",
 					class: "btn-auth",
 					disabled: s.value || c.value,
 					onClick: t[1] ||= (e) => i.onPublishPackage?.()
-				}, L(v("package_btn")), 9, Ps)) : Q("", !0),
+				}, L(v("package_btn")), 9, Rs)) : Q("", !0),
 				Z("button", {
 					id: "submitActivityBtn",
 					class: "btn-auth secondary",
 					disabled: s.value || c.value,
 					onClick: t[2] ||= (e) => i.onPropose()
-				}, L(v("submit_btn")), 9, Fs)
-			]), l.value === "session_error" ? (Y(), X("p", Is, L(v(l.value)), 1)) : Q("", !0)])) : Q("", !0)])),
+				}, L(v("submit_btn")), 9, zs)
+			]), l.value === "session_error" ? (Y(), X("p", Bs, L(v(l.value)), 1)) : Q("", !0)])) : Q("", !0)])),
 			(Y(), Hi(_r, { to: "#prefsMount" }, [Z("p", {
 				id: "personalPrefsNote",
 				class: Ie(["personal-note", { remote: a.value.backendMode === "remote" }])
@@ -3459,11 +3461,11 @@ var Po = ["aria-busy"], Fo = [
 				onClick: t[5] ||= (e) => {
 					e.target === d.value && x();
 				}
-			}, [Z("h2", Ls, L(v("student_dialog_title")), 1), Z("form", {
+			}, [Z("h2", Vs, L(v("student_dialog_title")), 1), Z("form", {
 				id: "studentForm",
 				onSubmit: Do(T, ["prevent"])
 			}, [
-				Z("div", Rs, [Z("label", null, [Z("span", null, L(v("student_code_label")), 1), K(Z("input", {
+				Z("div", Hs, [Z("label", null, [Z("span", null, L(v("student_code_label")), 1), K(Z("input", {
 					ref_key: "codeInput",
 					ref: f,
 					id: "studentCode",
@@ -3473,7 +3475,7 @@ var Po = ["aria-busy"], Fo = [
 					autocomplete: "off",
 					maxlength: "12",
 					disabled: s.value
-				}, null, 8, zs), [[go, p.value]])]), Z("label", null, [Z("span", null, L(v("student_pin_label")), 1), K(Z("input", {
+				}, null, 8, Us), [[go, p.value]])]), Z("label", null, [Z("span", null, L(v("student_pin_label")), 1), K(Z("input", {
 					id: "studentPin",
 					"onUpdate:modelValue": t[4] ||= (e) => h.value = e,
 					type: "password",
@@ -3481,14 +3483,14 @@ var Po = ["aria-busy"], Fo = [
 					inputmode: "numeric",
 					autocomplete: "off",
 					disabled: s.value
-				}, null, 8, Bs), [[go, h.value]])])]),
+				}, null, 8, Ws), [[go, h.value]])])]),
 				l.value ? (Y(), X("p", {
 					key: 0,
 					id: "studentFeedback",
 					class: Ie(["submit-feedback", { error: u.value }]),
 					role: u.value ? "alert" : "status"
-				}, L(v(l.value)), 11, Vs)) : Q("", !0),
-				Z("div", Hs, [Z("button", {
+				}, L(v(l.value)), 11, Gs)) : Q("", !0),
+				Z("div", Ks, [Z("button", {
 					id: "studentCancelBtn",
 					type: "button",
 					class: "btn-auth secondary",
@@ -3497,14 +3499,14 @@ var Po = ["aria-busy"], Fo = [
 					id: "studentSendBtn",
 					class: "btn-auth",
 					disabled: s.value
-				}, L(v("student_send")), 9, Us)])
+				}, L(v("student_send")), 9, qs)])
 			], 32)], 544)
 		], 64));
 	}
-}, Gs = {
+}, Ys = {
 	id: "submitDialogTitle",
 	class: "submit-dialog-title"
-}, Ks = ["disabled"], qs = ["value"], Js = ["value"], Ys = ["role"], Xs = { class: "submit-actions" }, Zs = ["disabled"], Qs = {
+}, Xs = ["disabled"], Zs = ["value"], Qs = ["value"], $s = ["role"], ec = { class: "submit-actions" }, tc = ["disabled"], nc = {
 	__name: "Proposal",
 	props: { onSubmitted: Function },
 	setup(i, { expose: a }) {
@@ -3594,7 +3596,7 @@ var Po = ["aria-busy"], Fo = [
 			onClick: n[6] ||= (e) => {
 				e.target === c.value && te();
 			}
-		}, [Z("h2", Gs, L(S("submit_dialog_title")), 1), Z("form", {
+		}, [Z("h2", Ys, L(S("submit_dialog_title")), 1), Z("form", {
 			id: "submitForm",
 			onSubmit: Do(E, ["prevent"])
 		}, [
@@ -3623,14 +3625,14 @@ var Po = ["aria-busy"], Fo = [
 				}, [n[7] ||= Z("option", { value: "" }, "—", -1), (Y(!0), X(J, null, q(b.value, (t) => (Y(), X("option", {
 					key: t,
 					value: t
-				}, L(W(e)(t)), 9, qs))), 128))], 512), [[bo, _.area]])]),
+				}, L(W(e)(t)), 9, Zs))), 128))], 512), [[bo, _.area]])]),
 				Z("label", null, [Z("span", null, L(S("language_label")), 1), K(Z("select", {
 					id: "submitLanguage",
 					"onUpdate:modelValue": n[3] ||= (e) => _.language = e
 				}, [n[8] ||= Z("option", { value: "" }, "—", -1), (Y(!0), X(J, null, q(x.value, (e) => (Y(), X("option", {
 					key: e,
 					value: e
-				}, L(W(r)(e)), 9, Js))), 128))], 512), [[bo, _.language]])]),
+				}, L(W(r)(e)), 9, Qs))), 128))], 512), [[bo, _.language]])]),
 				Z("label", null, [Z("span", null, L(S("submit_field_notes")), 1), K(Z("textarea", {
 					id: "submitNotes",
 					"onUpdate:modelValue": n[4] ||= (e) => _.notes = e,
@@ -3641,7 +3643,7 @@ var Po = ["aria-busy"], Fo = [
 					"onUpdate:modelValue": n[5] ||= (e) => _.name = e,
 					autocomplete: "off"
 				}, null, 512), [[go, _.name]])])
-			], 8, Ks),
+			], 8, Xs),
 			h.value ? (Y(), X("p", {
 				key: 0,
 				id: "submitFeedback",
@@ -3650,8 +3652,8 @@ var Po = ["aria-busy"], Fo = [
 					ok: p.value
 				}]),
 				role: g.value ? "alert" : "status"
-			}, L(S(h.value)), 11, Ys)) : Q("", !0),
-			Z("div", Xs, [Z("button", {
+			}, L(S(h.value)), 11, $s)) : Q("", !0),
+			Z("div", ec, [Z("button", {
 				id: "submitCancelBtn",
 				type: "button",
 				class: "btn-auth secondary",
@@ -3660,22 +3662,22 @@ var Po = ["aria-busy"], Fo = [
 				id: "submitSendBtn",
 				class: "btn-auth",
 				disabled: d.value || p.value
-			}, L(S("submit_send")), 9, Zs)])
+			}, L(S("submit_send")), 9, tc)])
 		], 32)], 544));
 	}
-}, $s = ["aria-busy"], ec = { id: "sourcesTitle" }, tc = ["disabled"], nc = {
+}, rc = ["aria-busy"], ic = { id: "sourcesTitle" }, ac = ["disabled"], oc = {
 	key: 0,
 	role: "status"
-}, rc = {
+}, sc = {
 	key: 1,
 	role: "alert"
-}, ic = {
+}, cc = {
 	key: 2,
 	role: "status"
-}, ac = {
+}, lc = {
 	id: "sourcesList",
 	class: "sources-list"
-}, oc = {
+}, uc = {
 	__name: "Sources",
 	setup(e, { expose: r }) {
 		let i = /* @__PURE__ */ gn({
@@ -3732,15 +3734,15 @@ var Po = ["aria-busy"], Fo = [
 			"aria-labelledby": "sourcesTitle",
 			"aria-busy": o.value
 		}, [
-			Z("h2", ec, L(d("sources_title")), 1),
+			Z("h2", ic, L(d("sources_title")), 1),
 			Z("button", {
 				id: "sourcesRefresh",
 				class: "btn-auth secondary",
 				disabled: o.value,
 				onClick: p
-			}, L(d("sources_refresh")), 9, tc),
-			o.value ? (Y(), X("p", nc, L(d("sources_loading")), 1)) : s.value ? (Y(), X("p", rc, L(d("sources_error")), 1)) : a.value.length ? Q("", !0) : (Y(), X("p", ic, L(d("sources_empty")), 1)),
-			Z("div", ac, [(Y(!0), X(J, null, q(a.value, (e, t) => (Y(), X("div", {
+			}, L(d("sources_refresh")), 9, ac),
+			o.value ? (Y(), X("p", oc, L(d("sources_loading")), 1)) : s.value ? (Y(), X("p", sc, L(d("sources_error")), 1)) : a.value.length ? Q("", !0) : (Y(), X("p", cc, L(d("sources_empty")), 1)),
+			Z("div", lc, [(Y(!0), X(J, null, q(a.value, (e, t) => (Y(), X("div", {
 				key: e.provider + ":" + t,
 				class: "source-row"
 			}, [
@@ -3748,25 +3750,25 @@ var Po = ["aria-busy"], Fo = [
 				Z("span", null, L(d("sources_summary", e.resources ?? 0, e.last_sync?.status || "—", f(e.last_sync?.finished_at))), 1),
 				Z("span", null, L(d("sources_counts", e.last_sync?.fetched ?? "—", e.last_sync?.created ?? "—", e.last_sync?.updated ?? "—", e.last_sync?.errors ?? "—")), 1)
 			]))), 128))])
-		], 8, $s)) : Q("", !0);
+		], 8, rc)) : Q("", !0);
 	}
-}, sc = ["aria-busy"], cc = { class: "review-toolbar" }, lc = ["aria-label"], uc = { value: "pending" }, dc = { value: "approved" }, fc = { value: "returned" }, pc = ["disabled"], mc = {
+}, dc = ["aria-busy"], fc = { class: "review-toolbar" }, pc = ["aria-label"], mc = { value: "pending" }, hc = { value: "approved" }, gc = { value: "returned" }, _c = ["disabled"], vc = {
 	key: 0,
 	role: "status"
-}, hc = {
+}, yc = {
 	key: 1,
 	role: "alert"
-}, gc = {
+}, bc = {
 	key: 2,
 	role: "status"
-}, _c = {
+}, xc = {
 	key: 3,
 	role: "status"
-}, vc = { class: "sources-list" }, yc = { class: "review-actions" }, bc = ["href"], xc = ["disabled", "onClick"], Sc = ["onUpdate:modelValue", "placeholder"], Cc = ["disabled", "onClick"], wc = {
+}, Sc = { class: "sources-list" }, Cc = { class: "review-actions" }, wc = ["href"], Tc = ["disabled", "onClick"], Ec = ["onUpdate:modelValue", "placeholder"], Dc = ["disabled", "onClick"], Oc = {
 	key: 0,
 	class: "review-feedback",
 	role: "alert"
-}, Tc = {
+}, kc = {
 	__name: "Reviews",
 	setup(e, { expose: r }) {
 		let i = /* @__PURE__ */ gn({
@@ -3853,72 +3855,72 @@ var Po = ["aria-busy"], Fo = [
 			"aria-busy": s.value
 		}, [
 			Z("h2", null, L(g("reviews_title")), 1),
-			Z("div", cc, [K(Z("select", {
+			Z("div", fc, [K(Z("select", {
 				"onUpdate:modelValue": t[0] ||= (e) => a.value = e,
 				"aria-label": g("reviews_status"),
 				onChange: _
 			}, [
-				Z("option", uc, L(g("reviews_pending")), 1),
-				Z("option", dc, L(g("reviews_approved")), 1),
-				Z("option", fc, L(g("reviews_returned")), 1)
-			], 40, lc), [[bo, a.value]]), Z("button", {
+				Z("option", mc, L(g("reviews_pending")), 1),
+				Z("option", hc, L(g("reviews_approved")), 1),
+				Z("option", gc, L(g("reviews_returned")), 1)
+			], 40, pc), [[bo, a.value]]), Z("button", {
 				class: "btn-auth secondary",
 				disabled: s.value,
 				onClick: _
-			}, L(g("sources_refresh")), 9, pc)]),
-			s.value ? (Y(), X("p", mc, L(g("reviews_loading")), 1)) : c.value ? (Y(), X("p", hc, L(g("reviews_error")), 1)) : o.value.length ? Q("", !0) : (Y(), X("p", gc, L(g("reviews_empty")), 1)),
-			l.value ? (Y(), X("p", _c, L(l.value), 1)) : Q("", !0),
-			Z("div", vc, [(Y(!0), X(J, null, q(o.value, (e) => (Y(), X("article", {
+			}, L(g("sources_refresh")), 9, _c)]),
+			s.value ? (Y(), X("p", vc, L(g("reviews_loading")), 1)) : c.value ? (Y(), X("p", yc, L(g("reviews_error")), 1)) : o.value.length ? Q("", !0) : (Y(), X("p", bc, L(g("reviews_empty")), 1)),
+			l.value ? (Y(), X("p", xc, L(l.value), 1)) : Q("", !0),
+			Z("div", Sc, [(Y(!0), X(J, null, q(o.value, (e) => (Y(), X("article", {
 				key: e.id,
 				class: "source-row review-row"
 			}, [
 				Z("strong", null, L(e.title), 1),
 				Z("span", null, L(e.author) + " · " + L(e.license) + " · " + L(e.template) + " · r" + L(e.revision), 1),
 				Z("span", null, [Zi(L(g("reviews_status")) + ": " + L(e.status), 1), e.feedback ? (Y(), X(J, { key: 0 }, [Zi(" · " + L(e.feedback), 1)], 64)) : Q("", !0)]),
-				Z("div", yc, [Z("a", {
+				Z("div", Cc, [Z("a", {
 					class: "btn-auth secondary",
 					href: "/api/admin/educrea/reviews/" + encodeURIComponent(e.id) + "/preview",
 					target: "_blank",
 					rel: "noopener"
-				}, L(g("reviews_preview")), 9, bc), e.status === "pending" ? (Y(), X(J, { key: 0 }, [
+				}, L(g("reviews_preview")), 9, wc), e.status === "pending" ? (Y(), X(J, { key: 0 }, [
 					Z("button", {
 						class: "btn-auth",
 						type: "button",
 						disabled: d.value === e.id,
 						onClick: (t) => v(e, "approve")
-					}, L(g("reviews_approve")), 9, xc),
+					}, L(g("reviews_approve")), 9, Tc),
 					K(Z("input", {
 						"onUpdate:modelValue": (t) => u.value[e.id] = t,
 						placeholder: g("reviews_feedback"),
 						maxlength: "1000"
-					}, null, 8, Sc), [[go, u.value[e.id]]]),
+					}, null, 8, Ec), [[go, u.value[e.id]]]),
 					Z("button", {
 						class: "btn-auth secondary",
 						type: "button",
 						disabled: d.value === e.id,
 						onClick: (t) => v(e, "return")
-					}, L(g("reviews_return")), 9, Cc)
+					}, L(g("reviews_return")), 9, Dc)
 				], 64)) : Q("", !0)]),
-				e.feedbackRequired ? (Y(), X("p", wc, L(g("reviews_feedback_required")), 1)) : Q("", !0)
+				e.feedbackRequired ? (Y(), X("p", Oc, L(g("reviews_feedback_required")), 1)) : Q("", !0)
 			]))), 128))])
-		], 8, sc)) : Q("", !0);
+		], 8, dc)) : Q("", !0);
 	}
-}, Ec = {
+}, Ac = {
 	id: "packageDialogTitle",
 	class: "submit-dialog-title"
-}, Dc = { class: "package-intro" }, Oc = ["disabled"], kc = ["accept"], Ac = {
+}, jc = { class: "package-intro" }, Mc = ["disabled"], Nc = ["accept"], Pc = {
 	id: "packageGuide",
 	class: "package-guide"
-}, jc = { class: "package-guide-subtitle" }, Mc = ["value"], Nc = ["value"], Pc = ["value"], Fc = { class: "package-licenses" }, Ic = ["value", "onUpdate:modelValue"], Lc = { class: "package-confirm" }, Rc = ["role"], zc = { class: "submit-actions" }, Bc = ["disabled"], Vc = {
+}, Fc = { class: "package-guide-subtitle" }, Ic = ["value"], Lc = ["value"], Rc = ["value"], zc = { class: "package-licenses" }, Bc = ["value", "onUpdate:modelValue"], Vc = { class: "package-confirm" }, Hc = ["role"], Uc = { class: "submit-actions" }, Wc = ["disabled"], Gc = {
 	class: "package-mine",
 	"aria-labelledby": "packageMineTitle"
-}, Hc = { id: "packageMineTitle" }, Uc = { key: 0 }, Wc = {
+}, Kc = { id: "packageMineTitle" }, qc = { key: 0 }, Jc = {
 	key: 1,
 	id: "packageMineEmpty"
-}, Gc = {
+}, Yc = {
 	key: 2,
 	id: "packageMineList"
-}, Kc = { class: "package-mine-title" }, qc = { class: "tag format" }, Jc = { class: "package-mine-size" }, Yc = { class: "package-mine-actions" }, Xc = ["disabled", "onClick"], Zc = ["disabled", "onClick"], Qc = ["disabled", "onClick"], $c = ["accept"], el = {
+}, Xc = { class: "package-mine-title" }, Zc = { class: "tag format" }, Qc = { class: "package-mine-size" }, $c = { class: "package-mine-actions" }, el = ["disabled", "onClick"], tl = ["disabled", "onClick"], nl = ["disabled", "onClick"], rl = ["accept"], il = {
 	__name: "PackageUpload",
 	props: { onChanged: Function },
 	setup(a, { expose: o }) {
@@ -4116,8 +4118,8 @@ var Po = ["aria-busy"], Fo = [
 				e.target === g.value && N();
 			}
 		}, [
-			Z("h2", Ec, L(A("package_dialog_title")), 1),
-			Z("p", Dc, L(A("package_intro")), 1),
+			Z("h2", Ac, L(A("package_dialog_title")), 1),
+			Z("p", jc, L(A("package_intro")), 1),
 			Z("form", {
 				id: "packageForm",
 				onSubmit: Do(pe, ["prevent"])
@@ -4136,10 +4138,10 @@ var Po = ["aria-busy"], Fo = [
 							accept: W(ce),
 							required: "",
 							onChange: de
-						}, null, 40, kc),
+						}, null, 40, Nc),
 						Z("small", null, L(A("package_field_file_help")), 1)
 					]),
-					Z("details", Ac, [
+					Z("details", Pc, [
 						Z("summary", null, L(A("package_guide_title")), 1),
 						Z("dl", null, [(Y(), X(J, null, q([
 							"html",
@@ -4148,7 +4150,7 @@ var Po = ["aria-busy"], Fo = [
 							"elpx",
 							"h5p"
 						], (e) => (Y(), X(J, { key: e }, [Z("dt", null, L(A("package_guide_" + e + "_name")), 1), Z("dd", null, L(A("package_guide_" + e)), 1)], 64))), 64))]),
-						Z("p", jc, L(A("package_guide_tips_title")), 1),
+						Z("p", Fc, L(A("package_guide_tips_title")), 1),
 						Z("ul", null, [(Y(), X(J, null, q([
 							"index",
 							"paths",
@@ -4179,22 +4181,22 @@ var Po = ["aria-busy"], Fo = [
 					}, [n[9] ||= Z("option", { value: "" }, "—", -1), (Y(!0), X(J, null, q(oe.value, (t) => (Y(), X("option", {
 						key: t,
 						value: t
-					}, L(W(e)(t)), 9, Mc))), 128))], 512), [[bo, O.area]])]),
+					}, L(W(e)(t)), 9, Ic))), 128))], 512), [[bo, O.area]])]),
 					Z("label", null, [Z("span", null, L(A("level_label")), 1), K(Z("select", {
 						id: "packageStage",
 						"onUpdate:modelValue": n[3] ||= (e) => O.stage = e
 					}, [n[10] ||= Z("option", { value: "" }, "—", -1), (Y(), X(J, null, q(c, (e) => Z("option", {
 						key: e,
 						value: e
-					}, L(W(i)(e)), 9, Nc)), 64))], 512), [[bo, O.stage]])]),
+					}, L(W(i)(e)), 9, Lc)), 64))], 512), [[bo, O.stage]])]),
 					Z("label", null, [Z("span", null, L(A("language_label")), 1), K(Z("select", {
 						id: "packageLanguage",
 						"onUpdate:modelValue": n[4] ||= (e) => O.language = e
 					}, [n[11] ||= Z("option", { value: "" }, "—", -1), (Y(!0), X(J, null, q(se.value, (e) => (Y(), X("option", {
 						key: e,
 						value: e
-					}, L(W(r)(e)), 9, Pc))), 128))], 512), [[bo, O.language]])]),
-					Z("fieldset", Fc, [Z("legend", null, L(A("package_field_license")), 1), (Y(), X(J, null, q(l, (e) => Z("label", {
+					}, L(W(r)(e)), 9, Rc))), 128))], 512), [[bo, O.language]])]),
+					Z("fieldset", zc, [Z("legend", null, L(A("package_field_license")), 1), (Y(), X(J, null, q(l, (e) => Z("label", {
 						key: e,
 						class: "package-license"
 					}, [K(Z("input", {
@@ -4202,7 +4204,7 @@ var Po = ["aria-busy"], Fo = [
 						name: "packageLicense",
 						value: e,
 						"onUpdate:modelValue": (e) => O.license = e
-					}, null, 8, Ic), [[yo, O.license]]), Z("span", null, [Z("strong", null, L(e), 1), Zi(" — " + L(A(d[e])), 1)])])), 64))]),
+					}, null, 8, Bc), [[yo, O.license]]), Z("span", null, [Z("strong", null, L(e), 1), Zi(" — " + L(A(d[e])), 1)])])), 64))]),
 					Z("label", null, [
 						Z("span", null, L(A("package_field_author")), 1),
 						K(Z("input", {
@@ -4212,12 +4214,12 @@ var Po = ["aria-busy"], Fo = [
 						}, null, 512), [[go, O.author]]),
 						Z("small", null, L(A("package_field_author_help")), 1)
 					]),
-					Z("label", Lc, [K(Z("input", {
+					Z("label", Vc, [K(Z("input", {
 						id: "packageConfirm",
 						type: "checkbox",
 						"onUpdate:modelValue": n[6] ||= (e) => O.confirm = e
 					}, null, 512), [[_o, O.confirm]]), Z("span", null, L(A("package_confirm")), 1)])
-				], 8, Oc),
+				], 8, Mc),
 				w.value ? (Y(), X("p", {
 					key: 0,
 					id: "packageFeedback",
@@ -4226,8 +4228,8 @@ var Po = ["aria-busy"], Fo = [
 						ok: !T.value && w.value !== "package_uploading"
 					}]),
 					role: T.value ? "alert" : "status"
-				}, L(A(w.value)), 11, Rc)) : Q("", !0),
-				Z("div", zc, [Z("button", {
+				}, L(A(w.value)), 11, Hc)) : Q("", !0),
+				Z("div", Uc, [Z("button", {
 					id: "packageCancelBtn",
 					type: "button",
 					class: "btn-auth secondary",
@@ -4236,35 +4238,35 @@ var Po = ["aria-busy"], Fo = [
 					id: "packageSendBtn",
 					class: "btn-auth",
 					disabled: C.value
-				}, L(A("package_send")), 9, Bc)])
+				}, L(A("package_send")), 9, Wc)])
 			], 32),
-			Z("section", Vc, [
-				Z("h3", Hc, L(A("package_mine_title")), 1),
-				D.value && !E.value.length ? (Y(), X("p", Uc, L(A("catalogue_loading")), 1)) : E.value.length ? (Y(), X("ul", Gc, [(Y(!0), X(J, null, q(E.value, (e) => (Y(), X("li", { key: e.package_id }, [
-					Z("span", Kc, L(e.title), 1),
-					Z("span", qc, L((e.format || "").toUpperCase()), 1),
-					Z("span", Jc, L(j(e.metadata_json?.size || 0)), 1),
-					Z("span", Yc, [
+			Z("section", Gc, [
+				Z("h3", Kc, L(A("package_mine_title")), 1),
+				D.value && !E.value.length ? (Y(), X("p", qc, L(A("catalogue_loading")), 1)) : E.value.length ? (Y(), X("ul", Yc, [(Y(!0), X(J, null, q(E.value, (e) => (Y(), X("li", { key: e.package_id }, [
+					Z("span", Xc, L(e.title), 1),
+					Z("span", Zc, L((e.format || "").toUpperCase()), 1),
+					Z("span", Qc, L(j(e.metadata_json?.size || 0)), 1),
+					Z("span", $c, [
 						Z("button", {
 							type: "button",
 							class: "btn-auth secondary",
 							disabled: C.value,
 							onClick: (t) => _e(e)
-						}, L(A("package_open")), 9, Xc),
+						}, L(A("package_open")), 9, el),
 						Z("button", {
 							type: "button",
 							class: "btn-auth secondary",
 							disabled: C.value,
 							onClick: (t) => me(e.package_id)
-						}, L(A("package_replace")), 9, Zc),
+						}, L(A("package_replace")), 9, tl),
 						Z("button", {
 							type: "button",
 							class: "btn-auth secondary",
 							disabled: C.value,
 							onClick: (t) => ge(e)
-						}, L(A("package_delete")), 9, Qc)
+						}, L(A("package_delete")), 9, nl)
 					])
-				]))), 128))])) : (Y(), X("p", Wc, L(A("package_mine_empty")), 1)),
+				]))), 128))])) : (Y(), X("p", Jc, L(A("package_mine_empty")), 1)),
 				Z("input", {
 					ref_key: "replaceInput",
 					ref: ee,
@@ -4273,28 +4275,28 @@ var Po = ["aria-busy"], Fo = [
 					accept: W(ce),
 					hidden: "",
 					onChange: he
-				}, null, 40, $c)
+				}, null, 40, rl)
 			])
 		], 544));
 	}
 };
 // src/catalogue/main.js
-function tl(e, t) {
-	return jo(Os, t).mount(e);
-}
-function nl(e, t) {
-	return jo(Ws, t).mount(e);
-}
-function rl(e, t) {
-	return jo(Qs, t).mount(e);
-}
-function il(e, t) {
-	return jo(oc, t).mount(e);
-}
 function al(e, t) {
-	return jo(Tc, t).mount(e);
+	return jo(Ms, t).mount(e);
 }
 function ol(e, t) {
-	return jo(el, t).mount(e);
+	return jo(Js, t).mount(e);
 }
-export { nl as mountAccess, tl as mountCatalogue, ol as mountPackageUpload, rl as mountProposal, al as mountReviews, il as mountSources };
+function sl(e, t) {
+	return jo(nc, t).mount(e);
+}
+function cl(e, t) {
+	return jo(uc, t).mount(e);
+}
+function ll(e, t) {
+	return jo(kc, t).mount(e);
+}
+function ul(e, t) {
+	return jo(il, t).mount(e);
+}
+export { ol as mountAccess, al as mountCatalogue, ul as mountPackageUpload, sl as mountProposal, ll as mountReviews, cl as mountSources };
