@@ -1,4 +1,4 @@
-const CACHE_NAME = "recursos-v1.28.6-capture-thumbs";
+const CACHE_NAME = "recursos-v1.28.7-dedup-sources";
 const APP_SHELL = [
   "./",
   "./index.html",

@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 const games=Array.from({length:55},(_,i)=>({id:'game-'+i,title:'Game '+i,title_ca:'Joc '+i,title_en:'Game EN '+i,url:'https://games.example.test/'+i,area:i%2?'Musica':'Matematicas',language:i%2?'Castellano':'Català/Valencià',levels:['Primaria'],format:i%2?'h5p':'html',notes:'Geometry numbers'}));
-async function bank(page,{remote=false,admin=false,items=games,books=[],play=[],educrea=[]}={}){
+async function bank(page,{remote=false,admin=false,items=games,books=[],play=[],educrea=[],eduhoot=[]}={}){
  const prefs={admin,favorites:[],ratings:{},reports:[],rating_summary:{},broken_reports:{}};const calls=[];
  await page.addInitScript(()=>localStorage.setItem('recursos-lang','va'));
  await page.route('**/*',route=>{const url=new URL(route.request().url());if(url.hostname!=='127.0.0.1')return route.abort();return route.continue();});
@@ -9,7 +9,7 @@ async function bank(page,{remote=false,admin=false,items=games,books=[],play=[],
  await page.route('**/api/**',route=>{
   const path=new URL(route.request().url()).pathname,method=route.request().method();
   if(path==='/api/llibres/books')return route.fulfill({json:{items:books,more:false}});
-  if(path==='/api/resources'){const url=new URL(route.request().url());const offset=Number(url.searchParams.get('offset'))||0;const provider=url.searchParams.get('provider');const source=provider==='edutictac-play'?play:provider==='edutictac-educrea'?educrea:[];return route.fulfill({json:{items:source.slice(offset,offset+200),total:source.length}});}
+  if(path==='/api/resources'){const url=new URL(route.request().url());const offset=Number(url.searchParams.get('offset'))||0;const provider=url.searchParams.get('provider');const source=provider==='edutictac-play'?play:provider==='edutictac-educrea'?educrea:provider==='eduhoot'?eduhoot:[];return route.fulfill({json:{items:source.slice(offset,offset+200),total:source.length}});}
   if(path==='/api/preferences'&&remote)return route.fulfill({json:prefs});
   if(path==='/api/auth/me')return route.fulfill({json:{logged_in:remote,admin,student_logged_in:false}});
   if(path==='/api/submissions')return route.fulfill({json:[]});
@@ -202,6 +202,14 @@ for(const format of ['flash','jclic','eduhoot','h5p','scorm']){
   else{await expect(page.locator('#iframeContainer iframe')).not.toHaveAttribute('sandbox',/.*/);await expect(page.locator('#iframeDialog')).toBeVisible();}
  });
 }
+
+test('les activitats eduhoot estàtiques no es dupliquen amb les federades',async({page})=>{
+ const item={id:'eduhoot-one',title:'EduHoot única',source:'eduhoot',format:'eduhoot',url:'https://eduhoot.example.test/solo/?id=1'};
+ const federated=[{provider:'eduhoot',external_id:'eduhoot-one',title:'EduHoot única',format:'eduhoot',play_url:'https://eduhoot.example.test/solo/?id=1'}];
+ await bank(page,{items:[item],eduhoot:federated});
+ await expect(page.locator('#grid article')).toHaveCount(1);
+ await expect(page.locator('#grid h3')).toHaveText('EduHoot única');
+});
 
 test('una targeta d’un context anterior no envia favorits al context nou',async({page})=>{
  const {calls}=await bank(page,{remote:true,items:games.slice(0,1)});

@@ -185,7 +185,10 @@ async function loadFederatedResources() {
   const resources=results.flatMap(r => r.status==="fulfilled" ? r.value : []);
   const federated=resources.map(r => ({...federatedGame(r),
     url:r.play_url || r.source_url || "", download_url:r.download_url || ""}));
-  state.games=state.games.filter(g => !g._isFederated && g.provider!=="edutictac-play" && g.source!=="edutictac-play" && g.provider!=="edutictac-llibres" && g.source!=="edutictac-llibres" && g.provider!=="edutictac-educrea" && g.source!=="edutictac-educrea" && g.provider!=="teacher-package").concat(federated);
+  const sourceOf=g=>g.provider||g.source||"";
+  const idOf=g=>g.external_id||g.id||"";
+  const federatedKeys=new Set(federated.map(g=>sourceOf(g)+":"+idOf(g)));
+  state.games=state.games.filter(g => !g._isFederated && !federatedKeys.has(sourceOf(g)+":"+idOf(g))).concat(federated);
 }
 
 async function fetchJson(url, optional = false) {
