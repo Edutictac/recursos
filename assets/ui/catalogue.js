@@ -2997,8 +2997,8 @@ var Po = ["aria-busy"], Fo = [
 				u.value = !0, d.value = "", f.value = !1;
 				try {
 					await o.onAction(e, S.value, t, o.context.epoch), e === "report" && (d.value = "report_broken_feedback");
-				} catch {
-					f.value = !0, d.value = "catalogue_action_error";
+				} catch (e) {
+					f.value = !0, d.value = e?.detail === "gemini_chat_not_resource" ? "link_gemini_chat" : "catalogue_action_error";
 				} finally {
 					u.value = !1;
 				}
@@ -3927,15 +3927,23 @@ var Po = ["aria-busy"], Fo = [
 		function ce(e) {
 			try {
 				let t = new URL(e);
-				return ["http:", "https:"].includes(t.protocol) && !t.username && !t.password;
+				return t.hostname === "share.gemini.google" || t.hostname === "gemini.google.com" && t.pathname.startsWith("/share/") || t.hostname === "g.co" && t.pathname.startsWith("/gemini/share/");
 			} catch {
 				return !1;
 			}
 		}
 		function R(e) {
+			try {
+				let t = new URL(e);
+				return ["http:", "https:"].includes(t.protocol) && !t.username && !t.password;
+			} catch {
+				return !1;
+			}
+		}
+		function le(e) {
 			S.value || (k.value = e, C.value = "", w.value = !1);
 		}
-		function le() {
+		function ue() {
 			A.value = "", Object.assign(D, {
 				title: "",
 				description: "",
@@ -3947,16 +3955,16 @@ var Po = ["aria-busy"], Fo = [
 				confirm: !1
 			}), O.value = null, b.value && (b.value.value = ""), C.value = "", w.value = !1;
 		}
-		function ue() {
-			++j, g.value?.close(), le(), E.value = "";
+		function de() {
+			++j, g.value?.close(), ue(), E.value = "";
 		}
-		function de(e) {
-			(e.epoch !== h.value.epoch || e.backendMode !== h.value.backendMode) && ue(), h.value = {
+		function fe(e) {
+			(e.epoch !== h.value.epoch || e.backendMode !== h.value.backendMode) && de(), h.value = {
 				...e,
 				language: t()
 			};
 		}
-		async function fe() {
+		async function pe() {
 			let e = j;
 			ae.value = !0;
 			try {
@@ -3968,28 +3976,28 @@ var Po = ["aria-busy"], Fo = [
 				e === j && (ae.value = !1);
 			}
 		}
-		async function pe() {
-			oe && h.value.backendMode === "remote" && h.value.epoch === m.preferenceEpoch && !S.value && (le(), ++j, g.value.showModal(), fe(), await Rn(), b.value?.focus());
+		async function me() {
+			oe && h.value.backendMode === "remote" && h.value.epoch === m.preferenceEpoch && !S.value && (ue(), ++j, g.value.showModal(), pe(), await Rn(), b.value?.focus());
 		}
-		function me(e) {
+		function he(e) {
 			O.value = e.target.files?.[0] || null;
 			let t = O.value ? L(O.value) : "";
 			C.value = t, w.value = !!t;
 		}
-		async function he() {
+		async function ge() {
 			try {
 				await s.onChanged?.();
 			} catch {}
 		}
-		async function ge() {
+		async function _e() {
 			if (S.value || !oe) return;
-			let e = k.value === "link", t = (e ? D.title.trim() && ce(A.value.trim()) ? "" : "resource_invalid" : L(O.value)) || (D.confirm ? "" : "package_error_confirm");
+			let e = k.value === "link", t = (e ? D.title.trim() && R(A.value.trim()) ? "" : "resource_invalid" : L(O.value)) || (D.confirm ? "" : "package_error_confirm");
 			if (t) {
 				C.value = t, w.value = !0;
 				return;
 			}
 			let n = j;
-			S.value = !0, w.value = !1, C.value = e ? "link_publishing" : "package_uploading";
+			S.value = !0, w.value = !1, C.value = e ? ce(A.value.trim()) ? "link_checking" : "link_publishing" : "package_uploading";
 			try {
 				if (e) {
 					if (await re({
@@ -4000,7 +4008,7 @@ var Po = ["aria-busy"], Fo = [
 						language: D.language,
 						name: D.author
 					}, !0), n !== j) return;
-					le(), C.value = "link_published", await he();
+					ue(), C.value = "link_published", await ge();
 					return;
 				}
 				if (await ie(O.value, {
@@ -4012,17 +4020,17 @@ var Po = ["aria-busy"], Fo = [
 					License: D.license,
 					Author: D.author
 				}), n !== j) return;
-				le(), C.value = "package_published", await Promise.all([fe(), he()]);
+				ue(), C.value = "package_published", await Promise.all([pe(), ge()]);
 			} catch (e) {
-				n === j && (C.value = I(e), w.value = !0);
+				n === j && (C.value = e?.detail === "gemini_chat_not_resource" ? "link_gemini_chat" : k.value === "link" ? "link_publish_error" : I(e), w.value = !0);
 			} finally {
 				S.value = !1;
 			}
 		}
-		function _e(e) {
+		function ve(e) {
 			S.value || (E.value = e, te.value.value = "", te.value.click());
 		}
-		async function ve(e) {
+		async function ye(e) {
 			let t = e.target.files?.[0], n = E.value;
 			if (!t || !n) return;
 			let r = L(t);
@@ -4034,42 +4042,42 @@ var Po = ["aria-busy"], Fo = [
 			S.value = !0, w.value = !1, C.value = "package_uploading";
 			try {
 				if (await ne(n, t), i !== j) return;
-				C.value = "package_replaced", await Promise.all([fe(), he()]);
+				C.value = "package_replaced", await Promise.all([pe(), ge()]);
 			} catch (e) {
 				i === j && (C.value = I(e), w.value = !0);
 			} finally {
 				S.value = !1, E.value = "";
 			}
 		}
-		async function ye(e) {
+		async function be(e) {
 			if (S.value || !window.confirm(F("package_delete_confirm", e.title))) return;
 			let t = j;
 			S.value = !0, w.value = !1, C.value = "";
 			try {
 				if (await ee(e.package_id), t !== j) return;
-				C.value = "package_deleted", await Promise.all([fe(), he()]);
+				C.value = "package_deleted", await Promise.all([pe(), ge()]);
 			} catch (e) {
 				t === j && (C.value = I(e), w.value = !0);
 			} finally {
 				S.value = !1;
 			}
 		}
-		function be(e) {
+		function xe(e) {
 			_(e.play_url, e.title);
 		}
-		function xe() {
-			oe = !1, ue();
-		}
 		function Se() {
+			oe = !1, de();
+		}
+		function Ce() {
 			oe = !0;
 		}
 		return Nr(() => {
-			window.addEventListener("pagehide", xe), window.addEventListener("pageshow", Se);
+			window.addEventListener("pagehide", Se), window.addEventListener("pageshow", Ce);
 		}), Pr(() => {
-			xe(), window.removeEventListener("pagehide", xe), window.removeEventListener("pageshow", Se);
+			Se(), window.removeEventListener("pagehide", Se), window.removeEventListener("pageshow", Ce);
 		}), o({
-			setContext: de,
-			open: pe
+			setContext: fe,
+			open: me
 		}), (t, n) => (Y(), X("dialog", {
 			ref_key: "dialog",
 			ref: g,
@@ -4077,10 +4085,10 @@ var Po = ["aria-busy"], Fo = [
 			class: "submit-dialog package-dialog",
 			"aria-labelledby": "packageDialogTitle",
 			onCancel: n[10] ||= (e) => {
-				e.target === g.value && ue();
+				e.target === g.value && de();
 			},
 			onClick: n[11] ||= (e) => {
-				e.target === g.value && ue();
+				e.target === g.value && de();
 			}
 		}, [
 			Z("h2", xc, z(F("package_dialog_title")), 1),
@@ -4095,7 +4103,7 @@ var Po = ["aria-busy"], Fo = [
 				value: "file",
 				checked: k.value === "file",
 				disabled: S.value,
-				onChange: n[0] ||= (e) => R("file")
+				onChange: n[0] ||= (e) => le("file")
 			}, null, 40, Cc), Z("span", null, z(F("package_kind_file")), 1)]), Z("label", null, [Z("input", {
 				id: "packageKindLink",
 				type: "radio",
@@ -4103,12 +4111,12 @@ var Po = ["aria-busy"], Fo = [
 				value: "link",
 				checked: k.value === "link",
 				disabled: S.value,
-				onChange: n[1] ||= (e) => R("link")
+				onChange: n[1] ||= (e) => le("link")
 			}, null, 40, wc), Z("span", null, z(F("package_kind_link")), 1)])], 8, Sc),
 			Z("p", Tc, z(F(k.value === "link" ? "link_publish_intro" : "package_intro")), 1),
 			Z("form", {
 				id: "packageForm",
-				onSubmit: Do(ge, ["prevent"])
+				onSubmit: Do(_e, ["prevent"])
 			}, [
 				Z("fieldset", {
 					class: "submit-fields",
@@ -4131,7 +4139,7 @@ var Po = ["aria-busy"], Fo = [
 							type: "file",
 							accept: K(P),
 							required: "",
-							onChange: me
+							onChange: he
 						}, null, 40, kc),
 						Z("small", null, z(F("package_field_file_help")), 1)
 					])),
@@ -4220,7 +4228,11 @@ var Po = ["aria-busy"], Fo = [
 					id: "packageFeedback",
 					class: Pe(["submit-feedback", {
 						error: w.value,
-						ok: !w.value && !["package_uploading", "link_publishing"].includes(C.value)
+						ok: !w.value && ![
+							"package_uploading",
+							"link_publishing",
+							"link_checking"
+						].includes(C.value)
 					}]),
 					role: w.value ? "alert" : "status"
 				}, z(F(C.value)), 11, Vc)) : Q("", !0),
@@ -4228,7 +4240,7 @@ var Po = ["aria-busy"], Fo = [
 					id: "packageCancelBtn",
 					type: "button",
 					class: "btn-auth secondary",
-					onClick: ue
+					onClick: de
 				}, z(F("dialog_close")), 1), Z("button", {
 					id: "packageSendBtn",
 					class: "btn-auth",
@@ -4246,19 +4258,19 @@ var Po = ["aria-busy"], Fo = [
 							type: "button",
 							class: "btn-auth secondary",
 							disabled: S.value,
-							onClick: (t) => be(e)
+							onClick: (t) => xe(e)
 						}, z(F("package_open")), 9, $c),
 						Z("button", {
 							type: "button",
 							class: "btn-auth secondary",
 							disabled: S.value,
-							onClick: (t) => _e(e.package_id)
+							onClick: (t) => ve(e.package_id)
 						}, z(F("package_replace")), 9, el),
 						Z("button", {
 							type: "button",
 							class: "btn-auth secondary",
 							disabled: S.value,
-							onClick: (t) => ye(e)
+							onClick: (t) => be(e)
 						}, z(F("package_delete")), 9, tl)
 					])
 				]))), 128))])) : (Y(), X("p", qc, z(F("package_mine_empty")), 1)),
@@ -4269,7 +4281,7 @@ var Po = ["aria-busy"], Fo = [
 					type: "file",
 					accept: K(P),
 					hidden: "",
-					onChange: ve
+					onChange: ye
 				}, null, 40, nl)
 			])
 		], 544));

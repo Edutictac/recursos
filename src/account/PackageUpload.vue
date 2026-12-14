@@ -30,6 +30,7 @@ function checkFile(candidate){
   if(!candidate.size)return 'package_empty';
   return '';
 }
+function isGemini(value){try{const u=new URL(value);return u.hostname==='share.gemini.google'||(u.hostname==='gemini.google.com'&&u.pathname.startsWith('/share/'))||(u.hostname==='g.co'&&u.pathname.startsWith('/gemini/share/'));}catch{return false;}}
 function validUrl(value){try{const url=new URL(value);return ['http:','https:'].includes(url.protocol)&&!url.username&&!url.password;}catch{return false;}}
 function setKind(next){if(busy.value)return;kind.value=next;feedback.value='';failed.value=false;}
 function reset(){linkUrl.value='';Object.assign(draft,{title:'',description:'',area:'',stage:'',language:'',license:'CC BY-SA',author:'',confirm:false});file.value=null;if(fileInput.value)fileInput.value.value='';feedback.value='';failed.value=false;}
@@ -52,7 +53,7 @@ async function submit(){
   const link=kind.value==='link';
   const problem=(link?(draft.title.trim()&&validUrl(linkUrl.value.trim())?'':'resource_invalid'):checkFile(file.value))||(draft.confirm?'':'package_error_confirm');
   if(problem){feedback.value=problem;failed.value=true;return;}
-  const token=generation;busy.value=true;failed.value=false;feedback.value=link?'link_publishing':'package_uploading';
+  const token=generation;busy.value=true;failed.value=false;feedback.value=link?(isGemini(linkUrl.value.trim())?'link_checking':'link_publishing'):'package_uploading';
   try{
     if(link){
       await submitActivity({title:draft.title.trim(),url:linkUrl.value.trim(),notes:draft.description,area:draft.area||'General',language:draft.language,name:draft.author},true);
@@ -64,7 +65,7 @@ async function submit(){
     if(token!==generation)return;
     reset();feedback.value='package_published';
     await Promise.all([refreshMine(),changed()]);
-  }catch(error){if(token===generation){feedback.value=errorKey(error);failed.value=true;}}
+  }catch(error){if(token===generation){feedback.value=error?.detail==='gemini_chat_not_resource'?'link_gemini_chat':kind.value==='link'?'link_publish_error':errorKey(error);failed.value=true;}}
   finally{busy.value=false;}
 }
 function chooseReplacement(id){if(busy.value)return;replacing.value=id;replaceInput.value.value='';replaceInput.value.click();}
@@ -121,7 +122,7 @@ defineExpose({setContext,open});
         <label><span>{{t('package_field_author')}}</span><input id="packageAuthor" v-model="draft.author" maxlength="120" /><small>{{t('package_field_author_help')}}</small></label>
         <label class="package-confirm"><input id="packageConfirm" type="checkbox" v-model="draft.confirm" /><span>{{t('package_confirm')}}</span></label>
       </fieldset>
-      <p v-if="feedback" id="packageFeedback" class="submit-feedback" :class="{error:failed,ok:!failed&&!['package_uploading','link_publishing'].includes(feedback)}" :role="failed?'alert':'status'">{{t(feedback)}}</p>
+      <p v-if="feedback" id="packageFeedback" class="submit-feedback" :class="{error:failed,ok:!failed&&!['package_uploading','link_publishing','link_checking'].includes(feedback)}" :role="failed?'alert':'status'">{{t(feedback)}}</p>
       <div class="submit-actions"><button id="packageCancelBtn" type="button" class="btn-auth secondary" @click="close">{{t('dialog_close')}}</button><button id="packageSendBtn" class="btn-auth" :disabled="busy">{{t('package_send')}}</button></div>
     </form>
     <section class="package-mine" aria-labelledby="packageMineTitle">

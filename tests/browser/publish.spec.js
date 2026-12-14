@@ -37,3 +37,20 @@ test('amb sessió d’alumnat demana entrar amb un compte docent',async({page})=
  await page.locator('#publishPackageBtn').click();
  await expect(page.locator('#publishLoginNotice')).toContainText('sessió d’alumnat');
 });
+
+test('un enllaç a una conversa de Gemini no es publica i s’explica per què',async({page})=>{
+ await bank(page,{teacher:true});
+ let release;const answered=new Promise(resolve=>{release=resolve;});
+ await page.route('**/api/teacher/links',async route=>{await answered;return route.fulfill({status:422,json:{detail:'gemini_chat_not_resource'}});});
+ await page.locator('#publishPackageBtn').click();
+ await page.locator('#packageKindLink').check();
+ await page.locator('#packageUrl').fill('https://share.gemini.google/abc123');
+ await page.locator('#packageTitle').fill('Insectes');
+ await page.locator('#packageConfirm').check();
+ await page.locator('#packageSendBtn').click();
+ await expect(page.locator('#packageFeedback')).toContainText('Comprovant l’enllaç de Gemini');
+ release();
+ await expect(page.locator('#packageFeedback')).toContainText('és una conversa de Gemini, no una activitat');
+ await expect(page.locator('#packageFeedback')).toHaveClass(/error/);
+ await expect(page.locator('#packageUrl')).toHaveValue('https://share.gemini.google/abc123');
+});

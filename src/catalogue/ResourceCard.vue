@@ -62,7 +62,7 @@ async function action(type,value) {
   if(confirmKey&&!window.confirm(i18n(confirmKey,title.value)))return;
   pending.value=true;message.value='';failed.value=false;
   try { await props.onAction(type,key.value,value,props.context.epoch);if(type==='report')message.value='report_broken_feedback'; }
-  catch { failed.value=true;message.value='catalogue_action_error'; }
+  catch(error) { failed.value=true;message.value=error?.detail==='gemini_chat_not_resource'?'link_gemini_chat':'catalogue_action_error'; }
   finally { pending.value=false; }
 }
 </script>

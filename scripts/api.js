@@ -54,6 +54,7 @@ async function api(path, { method = "GET", body } = {}) {
   if (!res.ok) {
     const error = new Error(`API ${path} -> ${res.status}`);
     error.status = res.status;
+    try { const data = await res.json(); if (typeof data?.detail === "string") error.detail = data.detail; } catch { /* sense cos */ }
     throw error;
   }
   return res.json();
@@ -283,6 +284,7 @@ async function teacherResourceRequest(provider, externalId, init) {
   if (!res.ok) {
     const error = new Error(`API teacher resource -> ${res.status}`);
     error.status = res.status;
+    try { const data = await res.json(); if (typeof data?.detail === "string") error.detail = data.detail; } catch { /* sense cos */ }
     throw error;
   }
 }
