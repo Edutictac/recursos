@@ -1074,3 +1074,6 @@ fieldset.submit-fields { margin: 0; padding: 0; border: 0; min-width: 0; }
 .owner-edit-btn:hover, .owner-delete-btn:hover { transform: translateY(-1px); }
 .owner-edit-btn:focus-visible, .owner-delete-btn:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 65%, white); outline-offset: 2px; }
 .owner-delete-btn { font-size: 0.9rem; }
+.package-kind { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0.3rem 0 0.5rem; }
+.package-kind label { display: inline-flex; gap: 0.35rem; align-items: center; cursor: pointer; }
+.publish-login-notice { margin: 0.4rem 0 0; padding: 0.45rem 0.7rem; border-radius: 0.5rem; background: #fff6e2; border: 1px solid #e6c993; font-size: 0.9rem; }

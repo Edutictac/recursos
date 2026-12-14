@@ -4,8 +4,9 @@ Directori de jocs educatius per a Infantil, Primària i Secundària. Lloc estàt
 
 🌐 **Producció**: [recursos.edutictac.es](https://recursos.edutictac.es)
 
-Els comptes docents identificats afegeixen recursos des d'un enllaç HTTP o HTTPS,
-que es publiquen directament al catàleg. Cada docent pot editar (títol, enllaç i
+Hi ha un sol botó, «Publicar un recurs», visible per a tothom: sense sessió docent
+indica que cal iniciar sessió. Al diàleg es tria «Fitxer» (HTML, ZIP, SCORM, ELPX, H5P)
+o «Enllaç (URL)»; els enllaços es publiquen directament al catàleg. Cada docent pot editar (títol, enllaç i
 descripció) i eliminar des de la targeta els enllaços i paquets que ha afegit;
 l'administració pot fer-ho amb qualsevol. Els recursos afegits sense sessió apareixen
 al bloc «Recursos afegits sense sessió», al principi del Banc i només per a

@@ -3,7 +3,7 @@ import {ref, shallowRef, nextTick, onMounted, onBeforeUnmount} from 'vue';
 import {i18n, getLang} from '/scripts/i18n.js';
 import {authMe, studentLogin, studentLogout} from '/scripts/api.js';
 import {state} from '/scripts/state.js';
-const props=defineProps({onSessionChange:Function,onPropose:Function,onPublishPackage:Function,onBusy:Function});
+const props=defineProps({onSessionChange:Function,onPublishPackage:Function,onBusy:Function});
 const context=shallowRef({backendMode:'local',epoch:-1,language:getLang()});
 const identity=ref({}), busy=ref(false), checking=ref(false), feedback=ref(''), error=ref(false);
 const dialog=ref(), codeInput=ref(), code=ref(''), pin=ref('');
@@ -14,6 +14,14 @@ function clear(){code.value='';pin.value='';feedback.value='';error.value=false;
   const input=dialog.value?.querySelector('#studentPin');if(input)input.value='';
 }
 function close(){dialog.value?.close();clear();}
+const loginNeeded=ref(false);
+function isTeacher(){return Boolean(identity.value.logged_in&&!identity.value.student_logged_in);}
+function publish(){
+  if(busy.value||checking.value)return;
+  if(isTeacher()){loginNeeded.value=false;props.onPublishPackage?.();return;}
+  loginNeeded.value=true;
+}
+function loginUrl(){return '/api/auth/login';}
 async function identify(){
   const request=++sequence, epoch=context.value.epoch;
   identity.value={};checking.value=true;
@@ -24,7 +32,7 @@ async function identify(){
 function setContext(next){
   const changed=next.epoch!==context.value.epoch||next.backendMode!==context.value.backendMode;
   context.value={...next,language:getLang()};
-  if(changed){close();identity.value={};checking.value=false;++sequence;if(active&&next.backendMode==='remote')void identify();}
+  if(changed){close();loginNeeded.value=false;identity.value={};checking.value=false;++sequence;if(active&&next.backendMode==='remote')void identify();}
 }
 async function open(){if(busy.value)return;clear();dialog.value.showModal();await nextTick();codeInput.value?.focus();}
 async function authenticate(){
@@ -60,9 +68,9 @@ defineExpose({setContext});
         <a v-if="!checking && !identity.central" id="loginBtn" class="btn-auth secondary" @click="event=>{if(busy)event.preventDefault();}" :aria-disabled="busy" :href="identity.logged_in?'/api/auth/logout':'/api/auth/login'">{{t(identity.logged_in?'logout_btn':'login_btn')}}</a>
         <button v-if="!identity.central && !identity.student_logged_in" id="studentLoginBtn" class="btn-auth secondary" :disabled="busy||checking" @click="open">{{t('student_login_btn')}}</button>
         <button v-else-if="!identity.central" id="studentLogoutBtn" class="btn-auth secondary" :disabled="busy||checking" @click="logout">{{t('student_logout_btn',identity.student_code||'')}}</button>
-        <button v-if="identity.logged_in&&!identity.student_logged_in" id="publishPackageBtn" class="btn-auth" :disabled="busy||checking" @click="props.onPublishPackage?.()">{{t('package_btn')}}</button>
-        <button id="submitActivityBtn" class="btn-auth secondary" :disabled="busy||checking" @click="props.onPropose(Boolean(identity.logged_in&&!identity.student_logged_in))">{{t(identity.logged_in&&!identity.student_logged_in?'link_publish_btn':'submit_btn')}}</button>
+        <button id="publishPackageBtn" class="btn-auth" :disabled="busy||checking" :aria-expanded="loginNeeded&&!isTeacher()" @click="publish">{{t('package_btn')}}</button>
       </div>
+      <p v-if="loginNeeded&&!isTeacher()&&!checking" id="publishLoginNotice" class="publish-login-notice" role="status">{{t(identity.student_logged_in?'publish_login_student':'publish_login_required')}} <a id="publishLoginLink" :href="loginUrl()">{{t('publish_login_link')}}</a></p>
       <p v-if="feedback==='session_error'" role="alert">{{t(feedback)}}</p>
     </div>
   </Teleport>

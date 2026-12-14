@@ -30,7 +30,7 @@ test('amb sessió central el bloc d’accés propi deixa d’oferir entrar i eix
  await expect(page.locator('edutictac-account summary')).toHaveAttribute('aria-label',/Laia Ferrer/);
  await expect(page.locator('#loginBtn')).toHaveCount(0);
  await expect(page.locator('#studentLoginBtn')).toHaveCount(0);
- await expect(page.locator('#submitActivityBtn')).toBeVisible();
+ await expect(page.locator('#publishPackageBtn')).toBeVisible();await expect(page.locator('#submitActivityBtn')).toHaveCount(0);
 });
 
 test('si Commons no respon, el selector d’idioma propi es queda',async({page})=>{

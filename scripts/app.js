@@ -12,7 +12,7 @@ import {
 const dataUrl = "./data/games.json";
 const homeDataUrl = "./data/games-home.json";
 const reportUrl = "./reports/link-report.json";
-let catalogue, access, proposal, packages, sources, reviews, federationSequence = 0, sessionSequence = 0;
+let catalogue, access, packages, sources, reviews, federationSequence = 0, sessionSequence = 0;
 
 // DOM refs
 const offlineBanner = document.querySelector("#offlineBanner");
@@ -54,13 +54,12 @@ boot().catch((error) => {
 
 async function boot() {
   try {
-    const {mountCatalogue, mountAccess, mountProposal, mountSources, mountReviews, mountPackageUpload} = await import('/assets/ui/catalogue.js');
+    const {mountCatalogue, mountAccess, mountSources, mountReviews, mountPackageUpload} = await import('/assets/ui/catalogue.js');
     catalogue = mountCatalogue(document.querySelector('#catalogueApp'), {onAction: catalogueAction});
     sources = mountSources(document.querySelector('#sourcesApp'));
     reviews = mountReviews(document.querySelector('#reviewsApp'), {onChanged:async()=>{await Promise.all([loadSubmissions(),loadFederatedResources()]);render();}});
-    proposal = mountProposal(document.querySelector('#proposalApp'), {onSubmitted:async()=>{await Promise.all([loadSubmissions(),loadFederatedResources()]);render();}});
     packages = mountPackageUpload(document.querySelector('#packageApp'), {onChanged:async()=>{await loadFederatedResources();render();}});
-    access = mountAccess(document.querySelector('#accessApp'), {onSessionChange:refreshSession,onPropose:direct=>proposal?.open(direct),onPublishPackage:()=>packages?.open(),onBusy:value=>{state.sessionChanging=value;render();}});
+    access = mountAccess(document.querySelector('#accessApp'), {onSessionChange:refreshSession,onPublishPackage:()=>packages?.open(),onBusy:value=>{state.sessionChanging=value;render();}});
   } catch {
     const output=document.querySelector('#catalogueApp');
     output.textContent=i18n('catalogue_load_error');
@@ -224,7 +223,6 @@ function render() {
   sources?.setContext({backendMode:state.backendMode,isAdmin:isAdmin(),epoch:state.preferenceEpoch,sessionChanging:state.sessionChanging});
   reviews?.setContext({backendMode:state.backendMode,isAdmin:isAdmin(),epoch:state.preferenceEpoch,sessionChanging:state.sessionChanging});
   access?.setContext({backendMode:state.backendMode,epoch:state.preferenceEpoch});
-  proposal?.setContext({backendMode:state.backendMode,epoch:state.preferenceEpoch,games:allGames()});
   packages?.setContext({backendMode:state.backendMode,epoch:state.preferenceEpoch,games:allGames()});
   catalogue?.setContext({games:allGames(),favorites:new Set(state.favorites),userRatings:new Map(state.userRatings),
     ratingSummary:new Map(state.ratingSummary),userReports:new Set(state.userReports),brokenSummary:new Map(state.brokenSummary),

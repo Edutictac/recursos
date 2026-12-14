@@ -100,8 +100,9 @@ test('errors: format, mida i H5P sense biblioteques es mostren traduïts',async(
  await expect(page.locator('#packageFeedback')).toContainText('biblioteques');
 });
 
-test('sense sessió de docent no apareix el botó de publicar',async({page})=>{
+test('sense sessió de docent el botó no obri el formulari de publicació',async({page})=>{
  await bank(page);await packagesApi(page);
- await expect(page.locator('#submitActivityBtn')).toBeVisible();
- await expect(page.locator('#publishPackageBtn')).toHaveCount(0);
+ await page.locator('#publishPackageBtn').click();
+ await expect(page.locator('#packageDialog')).not.toBeVisible();
+ await expect(page.locator('#publishLoginNotice')).toBeVisible();
 });
