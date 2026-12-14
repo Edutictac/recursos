@@ -57,7 +57,7 @@ async function boot() {
     const {mountCatalogue, mountAccess, mountProposal, mountSources, mountReviews, mountPackageUpload} = await import('/assets/ui/catalogue.js');
     catalogue = mountCatalogue(document.querySelector('#catalogueApp'), {onAction: catalogueAction});
     sources = mountSources(document.querySelector('#sourcesApp'));
-    reviews = mountReviews(document.querySelector('#reviewsApp'));
+    reviews = mountReviews(document.querySelector('#reviewsApp'), {onChanged:async()=>{await Promise.all([loadSubmissions(),loadFederatedResources()]);render();}});
     proposal = mountProposal(document.querySelector('#proposalApp'), {onSubmitted:async()=>{await loadSubmissions();render();}});
     packages = mountPackageUpload(document.querySelector('#packageApp'), {onChanged:async()=>{await loadFederatedResources();render();}});
     access = mountAccess(document.querySelector('#accessApp'), {onSessionChange:refreshSession,onPropose:()=>proposal?.open(),onPublishPackage:()=>packages?.open(),onBusy:value=>{state.sessionChanging=value;render();}});
@@ -169,6 +169,16 @@ async function loadFederatedResources() {
         if (items.length<200 || (Number.isFinite(data.total) && activities.length>=data.total)) break;
       }
       return activities;
+    })(),
+    (async () => {
+      const links=[];
+      for (let offset=0; offset<10000; offset+=200) {
+        const r=await fetch('/api/resources?provider=teacher-link&limit=200&offset='+offset,{cache:'no-store',credentials:'same-origin'});
+        if (!r.ok) throw new Error('Links unavailable');
+        const data=await r.json(), items=data.items||[]; links.push(...items);
+        if (items.length<200 || (Number.isFinite(data.total) && links.length>=data.total)) break;
+      }
+      return links;
     })(),
     (async () => {
       const packages=[];

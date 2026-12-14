@@ -1,4 +1,4 @@
-const CACHE_NAME = "recursos-v1.28.7-dedup-sources";
+const CACHE_NAME = "recursos-v1.28.8-proposals-review";
 const APP_SHELL = [
   "./",
   "./index.html",
