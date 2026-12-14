@@ -1,34 +1,29 @@
 import {test,expect} from '@playwright/test';
 import {bank} from './account-fixtures.js';
 
-test('l’enllaç directe mostra les revisions abans del catàleg i dins de la pantalla',async({page})=>{
+const pending=[{id:'p1',title:'Els insectes',url:'https://games.example.test/insectes',notes:'Per a 3r',area:'Matematicas',language:'va',submitted_by:'DMG',created_at:'2026-12-14T15:36:04+00:00'},
+ {id:'p2',title:'Prova',url:'javascript:alert(1)',notes:'',area:'General',language:'',submitted_by:'',created_at:''}];
+
+test('sense recursos pendents no hi ha bloc de revisió ni enllaç',async({page})=>{
  await bank(page,{admin:true,teacher:true});
- await page.route('**/api/admin/educrea/reviews?**',async route=>{
-  await new Promise(resolve=>setTimeout(resolve,150));
-  await route.fulfill({json:{items:[{id:'review-test',title:'Sopa de prova',author:'Aula',license:'CC BY 4.0',template:'sopa_letras',revision:1,status:'pending'}]}});
- });
- await page.goto('/?review-test=1#reviewsApp');
- await expect(page.locator('#reviewsPanel')).toContainText('Sopa de prova');
- await expect(page.locator('#reviewsPanel')).toBeInViewport();
- await expect(page.locator('#reviewsNavigation')).toBeVisible();
- expect(await page.evaluate(()=>Boolean(document.querySelector('#reviewsApp').compareDocumentPosition(document.querySelector('#catalogueApp'))&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
- await page.locator('#reviewsNavigation a').click();
- await expect(page.locator('#reviewsPanel')).toBeInViewport();
+ await expect(page.locator('#reviewsPanel')).toHaveCount(0);
+ await expect(page.locator('#reviewsNavigation')).toBeHidden();
+ await expect(page.locator('body')).not.toContainText('EduCrea');
 });
 
-test('la navegació de revisions no apareix ni consulta propostes sense permisos',async({page})=>{
+test('sense permisos no apareix ni consulta les accions d’administració',async({page})=>{
  let requests=0;
- page.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/api/admin/educrea/reviews'))requests++;});
- await bank(page,{teacher:true});
+ page.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/api/admin/'))requests++;});
+ const model=await bank(page,{teacher:true});
+ model.submissions.push(...pending);await page.reload();
  await expect(page.locator('#reviewsNavigation')).toBeHidden();
  await expect(page.locator('#reviewsPanel')).toHaveCount(0);
  expect(requests).toBe(0);
 });
 
-test('la pestanya Propostes accepta i rebutja propostes del professorat',async({page})=>{
+test('l’administració publica o elimina els recursos afegits sense sessió',async({page})=>{
  const model=await bank(page,{admin:true,teacher:true});
- model.submissions.push({id:'p1',title:'Els insectes',url:'https://games.example.test/insectes',notes:'Per a 3r',area:'Matematicas',language:'va',submitted_by:'DMG',created_at:'2026-12-14T15:36:04+00:00'},
-  {id:'p2',title:'Prova',url:'javascript:alert(1)',notes:'',area:'General',language:'',submitted_by:'',created_at:''});
+ model.submissions.push(...pending.map(item=>({...item})));
  const decisions=[];
  await page.route('**/api/admin/submissions/*',route=>{
   const id=decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop());
@@ -36,14 +31,13 @@ test('la pestanya Propostes accepta i rebutja propostes del professorat',async({
   model.submissions=model.submissions.filter(item=>item.id!==id);
   return route.fulfill({json:{id}});
  });
- await page.goto('/#reviewsApp');
- await page.locator('#reviewsTabProposals').click();
+ await page.goto('/#reviewsApp');await page.reload();
+ await expect(page.locator('#reviewsNavigation')).toBeVisible();
  const rows=page.locator('.proposal-row');
  await expect(rows).toHaveCount(2);
- await expect(rows.first()).toContainText('Els insectes');
+ await expect(page.locator('#reviewsPanel h2')).toHaveText('Recursos afegits sense sessió');
  await expect(rows.first()).toContainText('DMG');
  await expect(rows.nth(1).getByRole('button',{name:'Acceptar'})).toBeDisabled();
- await expect(rows.nth(1).locator('a.proposal-url')).toHaveCount(0);
  page.once('dialog',dialog=>dialog.accept());
  await rows.first().getByRole('button',{name:'Acceptar'}).click();
  await expect(page.locator('#reviewsPanel')).toContainText('Recurs publicat al catàleg.');
@@ -53,6 +47,7 @@ test('la pestanya Propostes accepta i rebutja propostes del professorat',async({
  await expect(rows).toHaveCount(1);
  page.once('dialog',dialog=>dialog.accept());
  await rows.first().getByRole('button',{name:'Eliminar'}).click();
- await expect(page.locator('#reviewsPanel')).toContainText('No hi ha recursos pendents.');
+ await expect(rows).toHaveCount(0);
+ await expect(page.locator('#reviewsNavigation')).toBeHidden();
  expect(decisions).toEqual([{id:'p1',decision:'approve'},{id:'p2',decision:'reject'}]);
 });

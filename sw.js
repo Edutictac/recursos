@@ -1,4 +1,4 @@
-const CACHE_NAME = "recursos-v1.28.9-teacher-resources";
+const CACHE_NAME = "recursos-v1.29.0-no-educrea-review";
 const APP_SHELL = [
   "./",
   "./index.html",

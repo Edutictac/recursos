@@ -8,12 +8,12 @@ Els comptes docents identificats afegeixen recursos des d'un enllaç HTTP o HTTP
 que es publiquen directament al catàleg. Cada docent pot editar (títol, enllaç i
 descripció) i eliminar des de la targeta els enllaços i paquets que ha afegit;
 l'administració pot fer-ho amb qualsevol. Els recursos afegits sense sessió apareixen
-a la pestanya «Afegits sense sessió» del panell de revisions, on l'administració els
-publica com a recurs normal o els elimina. Requereix la versió compatible de `recursos-api`.
+al bloc «Recursos afegits sense sessió», al principi del Banc i només per a
+administració quan n'hi ha de pendents (accés directe a `/#reviewsApp`), on es publiquen
+com a recurs normal o s'eliminen. Requereix la versió compatible de `recursos-api`.
 
-Les revisions d’EduCrea apareixen al principi del Banc per als comptes administradors,
-amb un enllaç visible i accés directe a `/#reviewsApp`. L’enllaç espera que es carregue
-el panell abans de desplaçar la pàgina, perquè la càrrega del catàleg no l’oculte.
+Les activitats d'EduCrea es publiquen directament: el Banc ja no mostra cap bloc de
+revisió d'EduCrea.
 
 ---
 
