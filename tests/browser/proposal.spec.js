@@ -1,5 +1,14 @@
 import {test,expect} from '@playwright/test';
 import {bank} from './account-fixtures.js';
+test('el docent publica directament un enllaç',async({page})=>{
+ const model=await bank(page,{teacher:true});
+ await expect(page.locator('#submitActivityBtn')).toHaveText('Afegir un recurs (enllaç)');
+ await proposal(page);await expect(page.locator('#submitDialog')).toContainText('editar o eliminar');
+ await page.locator('#submitSendBtn').click();
+ await expect(page.locator('#submitFeedback')).toContainText("s'ha afegit al catàleg");
+ expect(model.calls.some(call=>call.path==='/api/teacher/links')).toBeTruthy();
+ expect(model.calls.some(call=>call.path==='/api/submissions')).toBeFalsy();
+});
 async function proposal(page,url='https://games.example.test/new'){
  await page.locator('#submitActivityBtn').click();await page.locator('#submitTitle').fill('  New activity  ');await page.locator('#submitUrl').fill(url);
 }
@@ -48,7 +57,7 @@ test('context nou descarta el formulari anterior i pagehide neteja dades',async(
  await bank(page);await proposal(page);await page.locator('#submitName').fill('Private draft');
  await page.evaluate(async()=>{await (await import('/scripts/api.js')).initPreferenceBackend();document.querySelector('[data-lang=en]').click();});
  await expect(page.locator('#submitDialog')).not.toBeVisible();await expect(page.locator('#submitName')).toHaveValue('');
- await page.locator('#submitActivityBtn').click();await expect(page.locator('#submitDialogTitle')).toHaveText('Propose an activity');
+ await page.locator('#submitActivityBtn').click();await expect(page.locator('#submitDialogTitle')).toHaveText('Add a resource');
  await page.locator('#submitName').fill('Private draft');await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide')));
  await expect(page.locator('#submitDialog')).not.toBeVisible();await expect(page.locator('#submitName')).toHaveValue('');
 });

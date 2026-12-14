@@ -25,6 +25,7 @@ export async function bank(page,{admin=false,teacher=false,remote=true,commons=n
    if(method==='POST'){model.submissions.push({...route.request().postDataJSON(),id:'new'});return route.fulfill({status:201,json:{id:'new'}});}
    return route.fulfill({json:model.submissions});
   }
+  if(path==='/api/teacher/links'&&method==='POST')return route.fulfill({status:201,json:{id:'new'}});
   if(path==='/api/admin/sources')return route.fulfill({json:{providers:model.providers}});
   if(path==='/api/llibres/books')return route.fulfill({json:{items:[],more:false}});
   if(path==='/api/resources')return route.fulfill({json:{items:[]}});

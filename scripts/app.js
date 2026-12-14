@@ -6,7 +6,7 @@ import {buildReportIndex} from './filters.js';
 import {
   initPreferenceBackend, loadSubmissions,
   toggleFavoritePreference, setRatingPreference, reportBroken,
-  hideResource, isAdmin, unhideResource,
+  hideResource, isAdmin, unhideResource, editTeacherResource, deleteTeacherResource,
 } from "./api.js";
 
 const dataUrl = "./data/games.json";
@@ -58,9 +58,9 @@ async function boot() {
     catalogue = mountCatalogue(document.querySelector('#catalogueApp'), {onAction: catalogueAction});
     sources = mountSources(document.querySelector('#sourcesApp'));
     reviews = mountReviews(document.querySelector('#reviewsApp'), {onChanged:async()=>{await Promise.all([loadSubmissions(),loadFederatedResources()]);render();}});
-    proposal = mountProposal(document.querySelector('#proposalApp'), {onSubmitted:async()=>{await loadSubmissions();render();}});
+    proposal = mountProposal(document.querySelector('#proposalApp'), {onSubmitted:async()=>{await Promise.all([loadSubmissions(),loadFederatedResources()]);render();}});
     packages = mountPackageUpload(document.querySelector('#packageApp'), {onChanged:async()=>{await loadFederatedResources();render();}});
-    access = mountAccess(document.querySelector('#accessApp'), {onSessionChange:refreshSession,onPropose:()=>proposal?.open(),onPublishPackage:()=>packages?.open(),onBusy:value=>{state.sessionChanging=value;render();}});
+    access = mountAccess(document.querySelector('#accessApp'), {onSessionChange:refreshSession,onPropose:direct=>proposal?.open(direct),onPublishPackage:()=>packages?.open(),onBusy:value=>{state.sessionChanging=value;render();}});
   } catch {
     const output=document.querySelector('#catalogueApp');
     output.textContent=i18n('catalogue_load_error');
@@ -233,6 +233,11 @@ function render() {
 
 async function catalogueAction(type,key,value,epoch) {
   if (epoch !== state.preferenceEpoch || state.sessionChanging) { render(); throw new Error("preference_context_changed"); }
+  if(type==='edit'||type==='delete'){
+    if(type==='edit')await editTeacherResource(value.resource,value.fields);
+    else await deleteTeacherResource(value.resource);
+    await loadFederatedResources(); render(); return;
+  }
   const actions={favorite:()=>toggleFavoritePreference(key),rating:()=>setRatingPreference(key,value),report:()=>reportBroken(key),hide:()=>hideResource(key),unhide:()=>unhideResource(key)};
   if(!actions[type])return;
   await actions[type](); render();

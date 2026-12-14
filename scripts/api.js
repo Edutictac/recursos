@@ -191,9 +191,9 @@ export async function unhideResource(gameKeyValue) {
   return res;
 }
 
-export async function submitActivity({ title, url, notes, area, language, name }) {
+export async function submitActivity({ title, url, notes, area, language, name }, publish = false) {
   if (state.backendMode !== "remote") return;
-  return api("/submissions", {
+  return api(publish ? "/teacher/links" : "/submissions", {
     method: "POST",
     body: { title, url, notes, area, language, name },
   });
@@ -271,4 +271,28 @@ export function replacePackageFile(packageId, file) {
 
 export function deletePackage(packageId) {
   return packageRequest(`/teacher/packages/${encodeURIComponent(packageId)}`, { method: "DELETE" });
+}
+
+function teacherResourcePath(provider, externalId) {
+  const key = String(externalId || "").split(":").slice(1).join(":");
+  return `${API_BASE}/teacher/resources/${encodeURIComponent(provider)}/${encodeURIComponent(key)}`;
+}
+
+async function teacherResourceRequest(provider, externalId, init) {
+  const res = await fetch(teacherResourcePath(provider, externalId), {credentials: "same-origin", cache: "no-store", ...init});
+  if (!res.ok) {
+    const error = new Error(`API teacher resource -> ${res.status}`);
+    error.status = res.status;
+    throw error;
+  }
+}
+
+export function editTeacherResource({provider, external_id}, fields) {
+  return teacherResourceRequest(provider, external_id, {
+    method: "PATCH", headers: {"Content-Type": "application/json"}, body: JSON.stringify(fields),
+  });
+}
+
+export function deleteTeacherResource({provider, external_id}) {
+  return teacherResourceRequest(provider, external_id, {method: "DELETE"});
 }

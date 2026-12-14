@@ -8,6 +8,24 @@ import {openJClicDialog} from '/scripts/jclic.js';
 import {openIframeDialog} from '/scripts/external.js';
 const props=defineProps({game:Object, context:Object, onAction:Function});
 const pending=ref(false), message=ref(''), failed=ref(false), fallback=ref(false);
+const editing=ref(false), draft=ref({title:'',notes:'',url:'',area:'',language:''});
+const editable=computed(()=>props.context.backendMode==='remote'&&['teacher-link','teacher-package'].includes(props.game.provider)&&Boolean(props.game.external_id)&&(props.game.owned===true||props.context.isAdmin));
+const isLink=computed(()=>props.game.provider==='teacher-link');
+function startEdit(){
+  const lang=Array.isArray(props.game.language)?props.game.language[0]||'':props.game.language||'';
+  draft.value={title:props.game.title||'',notes:props.game.notes||'',url:props.game.url||'',area:props.game.area||'',language:lang};
+  message.value='';failed.value=false;editing.value=true;
+}
+async function saveEdit(){
+  const fields={...draft.value,title:draft.value.title.trim(),url:draft.value.url.trim()};
+  if(!fields.title||(isLink.value&&!safeUrl(fields.url))){failed.value=true;message.value='resource_invalid';return;}
+  await action('edit',{resource:{provider:props.game.provider,external_id:props.game.external_id},fields});
+  if(!failed.value){editing.value=false;message.value='resource_saved';}
+}
+function removeResource(){
+  if(!window.confirm(i18n('resource_delete_confirm',title.value)))return;
+  void action('delete',{resource:{provider:props.game.provider,external_id:props.game.external_id}});
+}
 const key=computed(()=>gameKey(props.game));
 const title=computed(()=>{props.context;const lang=getLang();return ((lang==='va'||lang==='ca')?props.game.title_ca:lang==='en'?props.game.title_en:'')||props.game.title||i18n('no_title');});
 const notes=computed(()=>{props.context;const lang=getLang();return ((lang==='va'||lang==='ca')?props.game.notes_ca:lang==='en'?props.game.notes_en:'')||props.game.notes||i18n('no_notes');});
@@ -58,10 +76,18 @@ async function action(type,value) {
       <button v-if="remote" type="button" class="report-btn" :class="{active:reported}" :title="i18n(reported?'report_broken_active':'report_broken')" :aria-label="i18n(reported?'report_broken_active':'report_broken')" :disabled="context.sessionChanging||pending||reported" @click="action('report')">⚠</button>
       <button v-if="remote&&context.isAdmin" type="button" class="admin-hide-btn" :title="i18n('admin_hide_resource')" :aria-label="i18n('admin_hide_resource')" :disabled="context.sessionChanging||pending" @click="action('hide')">×</button>
       <button v-if="remote&&context.isAdmin&&report?.adminReported" type="button" class="admin-unhide-btn" :title="i18n('admin_unhide_resource')" :aria-label="i18n('admin_unhide_resource')" :disabled="context.sessionChanging||pending" @click="action('unhide')">↩</button>
+      <button v-if="editable" type="button" class="owner-edit-btn" :title="i18n('resource_edit')" :aria-label="i18n('resource_edit')" :disabled="context.sessionChanging||pending" @click="startEdit">✎</button>
+      <button v-if="editable" type="button" class="owner-delete-btn" :title="i18n('resource_delete')" :aria-label="i18n('resource_delete')" :disabled="context.sessionChanging||pending" @click="removeResource">🗑</button>
     </div></div>
+    <form v-if="editing" class="resource-edit" @submit.prevent="saveEdit">
+      <label><span>{{ i18n('submit_field_title') }}</span><input v-model="draft.title" class="resource-edit-title" required maxlength="200"></label>
+      <label v-if="isLink"><span>{{ i18n('submit_field_url') }}</span><input v-model="draft.url" class="resource-edit-url" type="url" required maxlength="2048"></label>
+      <label><span>{{ i18n('submit_field_notes') }}</span><textarea v-model="draft.notes" class="resource-edit-notes" rows="3" maxlength="2000"></textarea></label>
+      <div class="resource-edit-actions"><button type="submit" class="btn-auth" :disabled="pending">{{ i18n('resource_save') }}</button><button type="button" class="btn-auth secondary" :disabled="pending" @click="editing=false">{{ i18n('resource_cancel') }}</button></div>
+    </form>
     <div class="meta">
       <span v-if="game._isSubmission" class="tag submission">{{ i18n('submission_badge') }}</span>
-      <span v-if="game.provider==='teacher-package'" class="tag submission">{{ i18n('teacher_publication') }}</span>
+      <span v-if="game.provider==='teacher-package'||game.provider==='teacher-link'" class="tag submission">{{ i18n('teacher_publication') }}</span>
       <span class="tag">{{ areaLabel(game.area||'General') }}</span>
       <span v-for="level in game.levels||(game.level?[game.level]:[i18n('no_level')])" :key="level" class="tag">{{ levelLabel(level) }}</span>
       <span class="tag lang">{{ gameLanguageText(game)||i18n('catalogue_no_language') }}</span>

@@ -46,13 +46,13 @@ test('la pestanya Propostes accepta i rebutja propostes del professorat',async({
  await expect(rows.nth(1).locator('a.proposal-url')).toHaveCount(0);
  page.once('dialog',dialog=>dialog.accept());
  await rows.first().getByRole('button',{name:'Acceptar'}).click();
- await expect(page.locator('#reviewsPanel')).toContainText('Proposta publicada al catàleg.');
+ await expect(page.locator('#reviewsPanel')).toContainText('Recurs publicat al catàleg.');
  await expect(rows).toHaveCount(1);
  page.once('dialog',dialog=>dialog.dismiss());
- await rows.first().getByRole('button',{name:'Rebutjar'}).click();
+ await rows.first().getByRole('button',{name:'Eliminar'}).click();
  await expect(rows).toHaveCount(1);
  page.once('dialog',dialog=>dialog.accept());
- await rows.first().getByRole('button',{name:'Rebutjar'}).click();
- await expect(page.locator('#reviewsPanel')).toContainText('No hi ha propostes pendents.');
+ await rows.first().getByRole('button',{name:'Eliminar'}).click();
+ await expect(page.locator('#reviewsPanel')).toContainText('No hi ha recursos pendents.');
  expect(decisions).toEqual([{id:'p1',decision:'approve'},{id:'p2',decision:'reject'}]);
 });

@@ -363,7 +363,9 @@ select:focus {
 
 .activity-link,
 .fav-btn,
-.admin-hide-btn {
+.admin-hide-btn,
+.owner-edit-btn,
+.owner-delete-btn {
   border: 1px solid #e6c993;
   background: #fff6e2;
   color: #8a4d20;
@@ -1065,3 +1067,11 @@ fieldset.submit-fields { margin: 0; padding: 0; border: 0; min-width: 0; }
 .proposal-notes { white-space: pre-line; }
 .proposal-url { overflow-wrap: anywhere; font-size: 0.9rem; }
 .review-feedback { color: #a33; font-size: 0.85rem; margin: 0.2rem 0 0; }
+
+.resource-edit { display: grid; gap: 0.4rem; margin: 0.4rem 0; }
+.resource-edit label { display: grid; gap: 0.15rem; font-size: 0.85rem; }
+.resource-edit input, .resource-edit textarea { font: inherit; padding: 0.3rem; }
+.resource-edit-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.owner-edit-btn:hover, .owner-delete-btn:hover { transform: translateY(-1px); }
+.owner-edit-btn:focus-visible, .owner-delete-btn:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 65%, white); outline-offset: 2px; }
+.owner-delete-btn { font-size: 0.9rem; }

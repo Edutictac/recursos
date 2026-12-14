@@ -61,7 +61,7 @@ defineExpose({setContext});
         <button v-if="!identity.central && !identity.student_logged_in" id="studentLoginBtn" class="btn-auth secondary" :disabled="busy||checking" @click="open">{{t('student_login_btn')}}</button>
         <button v-else-if="!identity.central" id="studentLogoutBtn" class="btn-auth secondary" :disabled="busy||checking" @click="logout">{{t('student_logout_btn',identity.student_code||'')}}</button>
         <button v-if="identity.logged_in&&!identity.student_logged_in" id="publishPackageBtn" class="btn-auth" :disabled="busy||checking" @click="props.onPublishPackage?.()">{{t('package_btn')}}</button>
-        <button id="submitActivityBtn" class="btn-auth secondary" :disabled="busy||checking" @click="props.onPropose()">{{t('submit_btn')}}</button>
+        <button id="submitActivityBtn" class="btn-auth secondary" :disabled="busy||checking" @click="props.onPropose(Boolean(identity.logged_in&&!identity.student_logged_in))">{{t(identity.logged_in&&!identity.student_logged_in?'link_publish_btn':'submit_btn')}}</button>
       </div>
       <p v-if="feedback==='session_error'" role="alert">{{t(feedback)}}</p>
     </div>
