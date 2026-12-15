@@ -39,8 +39,9 @@ def test_catalogue_languages_filters_and_api(context):
     page.goto(BASE + '/?ui_lang=va')
     expect(page.locator('#grid article')).to_have_count(48, timeout=30000)
     expect(page.locator('#iframeDialog')).to_be_hidden()
-    expect(page.locator('#studentLoginBtn')).to_be_visible()
-    expect(page.locator('#loginBtn')).to_have_attribute('href', '/api/auth/login')
+    # L'accés és el compte comú d'EduTicTac: només queda el botó de publicar.
+    expect(page.locator('#publishPackageBtn')).to_be_visible()
+    expect(page.locator('#studentLoginBtn')).to_have_count(0)
     page.wait_for_function("document.querySelector('#catalogueApp') && document.querySelector('#loadMoreBtn')")
     page.locator('#loadMoreBtn').click()
     expect(page.locator('#grid article')).to_have_count(96)
@@ -69,9 +70,10 @@ def test_synthetic_book_uses_safe_reader_without_publishing(context):
         content_type='text/html; charset=utf-8', body='<main><h1>Història de comprovació</h1></main>'))
     page = context.new_page()
     page.goto(BASE + '/?ui_lang=va')
-    expect(page.locator('#applicationFilter option[value=Llibres]')).to_have_count(1, timeout=30000)
-    page.locator('#applicationFilter').select_option('Llibres')
+    expect(page.locator('#grid article').first).to_be_visible(timeout=30000)
+    page.locator('#searchInput').fill('Història de comprovació')
     expect(page.locator('#grid article')).to_have_count(1)
+    expect(page.locator('#grid h3')).to_have_text('Història de comprovació')
     page.locator('#grid .card-image-link').click()
     expect(page.locator('#iframeDialog')).to_be_visible()
     expect(page.locator('#iframeContainer iframe')).to_have_attribute('sandbox', 'allow-downloads')
@@ -88,10 +90,12 @@ def test_public_service_worker_install_and_offline_shell(browser):
     page.goto(BASE + '/')
     expect(page.locator('#grid article').first).to_be_visible(timeout=30000)
     page.wait_for_function('navigator.serviceWorker.controller !== null', timeout=30000)
+    # La versió de la caché canvia en cada publicació: es llig del worker servit.
+    worker = page.evaluate("fetch('/sw.js', {cache: 'no-store'}).then(r => r.text())")
+    cache_name = re.search(r'CACHE_NAME\s*=\s*"([^"]+)"', worker).group(1)
     versions = page.evaluate('caches.keys()')
-    assert 'recursos-v1.24.4' in versions
-    assert len(versions) == 1
-    cached = page.evaluate("""async () => (await (await caches.open('recursos-v1.24.4')).keys()).map(r => new URL(r.url).pathname)""")
+    assert versions == [cache_name]
+    cached = page.evaluate('async name => (await (await caches.open(name)).keys()).map(r => new URL(r.url).pathname)', cache_name)
     for path in ('/scripts/language-preference.js', '/assets/ui/catalogue.js', '/data/games.json'):
         assert path in cached
     assert not any(path.startswith('/api/') and not path.startswith(('/api/thumb', '/api/game-thumb/')) for path in cached)
