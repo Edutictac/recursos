@@ -24,7 +24,12 @@ async function bank(page,{remote=false,admin=false,items=games,books=[],play=[],
   }
   return route.fulfill({status:503,json:{detail:'unavailable'}});
  });
- await page.goto('/');await expect(page.locator('#grid article').first()).toBeVisible();return{prefs,calls};
+ await page.goto('/');await expect(page.locator('#grid article').first()).toBeVisible();await openFilters(page);return{prefs,calls};
+}
+// En mòbil els filtres secundaris estan plegats darrere de «Filtres».
+async function openFilters(page){
+ const toggle=page.locator('#filtersToggle');
+ if(await toggle.isVisible()&&await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();
 }
 
 test('catàleg públic paginat, idioma i filtres reactius sense perdre la pàgina',async({page})=>{

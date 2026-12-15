@@ -1077,3 +1077,86 @@ fieldset.submit-fields { margin: 0; padding: 0; border: 0; min-width: 0; }
 .package-kind { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0.3rem 0 0.5rem; }
 .package-kind label { display: inline-flex; gap: 0.35rem; align-items: center; cursor: pointer; }
 .publish-login-notice { margin: 0.4rem 0 0; padding: 0.45rem 0.7rem; border-radius: 0.5rem; background: #fff6e2; border: 1px solid #e6c993; font-size: 0.9rem; }
+
+/* ── Redisseny visual (2026-12): targetes uniformes i filtres compactes ── */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Targetes: columna flexible perquè les etiquetes no s'estiren i el peu queda sempre baix. */
+.grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
+.card { position: relative; display: flex; flex-direction: column; gap: 0.6rem; padding: 0.75rem; border-color: #efdcb4; box-shadow: 0 2px 4px rgba(31, 42, 68, 0.04), 0 10px 24px rgba(31, 42, 68, 0.06); transition: box-shadow 160ms ease, transform 160ms ease, border-color 160ms ease; }
+.card:hover { transform: translateY(-2px); border-color: #e3c286; box-shadow: 0 4px 8px rgba(31, 42, 68, 0.06), 0 16px 32px rgba(31, 42, 68, 0.1); }
+.card-image { border: none; border-radius: 10px; }
+.card-image.placeholder { object-fit: contain; padding: 14% 28%; background: linear-gradient(135deg, #fbefd8, #f4e2c0); }
+.card-title { margin: 0; font-family: "Space Grotesk", sans-serif; font-size: 1.08rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+
+/* Accions sobre la imatge, a la cantonada. */
+.card .card-actions { position: absolute; top: 1.2rem; right: 1.2rem; gap: 0.3rem; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 2.4rem); }
+.card .card-actions > * { width: 2rem; height: 2rem; background: rgba(255, 253, 247, 0.92); backdrop-filter: blur(4px); box-shadow: 0 2px 6px rgba(31, 42, 68, 0.16); }
+.card .card-actions > .fav-btn.active { background: #ffe2e0; }
+.card .card-actions a.activity-link { justify-self: auto; }
+
+/* Etiquetes: pastilles fines en una sola línia cada una. */
+.meta { gap: 0.3rem; align-items: center; }
+.tag { font-size: 0.72rem; line-height: 1.35; padding: 0.12rem 0.5rem; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.tag.more { background: transparent; border-style: dashed; color: var(--ink-soft); cursor: help; }
+.tag.lang { max-width: 12rem; }
+
+/* Descripció: tres línies; el text sencer queda en el title. */
+.card .note { font-size: 0.86rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.card .health { font-size: 0.75rem; }
+
+/* Peu: valoració compacta. */
+.card-foot { margin-top: auto; padding-top: 0.55rem; border-top: 1px solid #f3e4c6; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.card-foot .rating { gap: 0.4rem; }
+.card-foot .star-btn { font-size: 1.1rem; padding: 0.05rem; }
+.card-foot .rating-summary { font-size: 0.82rem; color: var(--ink); font-weight: 700; }
+.card-foot .rating-summary small { color: var(--ink-soft); font-weight: 500; }
+
+/* Filtres: cerca principal + publicar a la mateixa fila; la resta, compacta. */
+.controls { grid-template-columns: minmax(0, 1fr) auto; gap: 0.7rem 0.9rem; align-items: center; padding: 1rem; border-radius: 20px; background: rgba(255, 253, 247, 0.94); box-shadow: 0 10px 30px rgba(31, 42, 68, 0.06); }
+#authMount, .controls .auth-panel { display: contents; }
+.controls .auth-actions { grid-column: 2; grid-row: 1; justify-self: end; flex-wrap: wrap; justify-content: flex-end; }
+.controls .auth-panel > p { grid-column: 1 / -1; margin: 0; }
+.controls .btn-auth { padding: 0.7rem 1.05rem; font-size: 0.92rem; border-radius: 12px; }
+.controls #publishPackageBtn::before { content: "+"; margin-right: 0.4rem; font-size: 1.1em; line-height: 0; }
+.filter-search { grid-column: 1; grid-row: 1; position: relative; }
+.filter-search input { padding: 0.8rem 1rem 0.8rem 2.7rem; font-size: 1.02rem; border-radius: 12px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 0.9rem center / 1.15rem; }
+.filter-bar { display: none; grid-column: 1 / -1; gap: 0.5rem; align-items: center; }
+.filters-toggle, .filters-clear { font: inherit; font-weight: 700; font-size: 0.9rem; border-radius: 999px; padding: 0.5rem 0.95rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem; }
+.filters-toggle { border: 1px solid #ddb875; background: #fffcf3; color: var(--ink); }
+.filters-toggle::after { content: ""; width: 0.45rem; height: 0.45rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform 150ms ease; }
+.filters-toggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(-135deg); }
+.filters-count { min-width: 1.35rem; height: 1.35rem; padding: 0 0.35rem; border-radius: 999px; background: var(--accent); color: #fff; font-size: 0.75rem; display: inline-grid; place-items: center; }
+.filters-clear { border: none; background: transparent; color: var(--accent-2); text-decoration: underline; text-underline-offset: 3px; padding-inline: 0.4rem; }
+.filter-extra { grid-column: 1 / -1; display: grid; gap: 0.7rem; }
+.filter-selects { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.filter-selects label { gap: 0.25rem; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); }
+.filter-selects select { padding: 0.5rem 0.65rem; font-size: 0.9rem; text-transform: none; letter-spacing: 0; color: var(--ink); border-radius: 10px; }
+.filter-selects small { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.filter-checks { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.filter-checks .check-wrap { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.8rem 0.35rem 0.6rem; border: 1px solid #e6c993; border-radius: 999px; background: #fffcf3; font-size: 0.85rem; cursor: pointer; transition: background 120ms ease, border-color 120ms ease; }
+.filter-checks .check-wrap input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--accent-2); }
+.filter-checks .check-wrap:has(input:checked) { background: #e9f8f5; border-color: #5fbfae; color: #0b5a53; }
+.controls .personal-note { grid-column: 1 / -1; padding: 0; border: none; background: none; font-size: 0.78rem; }
+.results-head { margin-top: 1.6rem; }
+
+@media (max-width: 760px) {
+  .controls { grid-template-columns: minmax(0, 1fr) auto; padding: 0.8rem; }
+  .filter-search { grid-column: 1 / -1; grid-row: 1; }
+  .filter-bar { display: flex; grid-column: 1; grid-row: 2; }
+  .controls .auth-actions { grid-column: 2; grid-row: 2; }
+  .controls .btn-auth { padding: 0.5rem 0.85rem; font-size: 0.88rem; }
+  .filter-extra:not(.open) { display: none; }
+  .filter-selects { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 761px) {
+  .filter-bar { display: none !important; }
+}
+.filter-checks .filters-clear { margin-left: auto; }
+@media (max-width: 420px) {
+  h1 { font-size: 2rem; }
+  .brand-logo { width: 52px; height: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .card:hover { transition: none; transform: none; }
+}

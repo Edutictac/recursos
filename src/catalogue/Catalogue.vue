@@ -8,6 +8,9 @@ const context=shallowRef({games:[],favorites:new Set(),userRatings:new Map(),rat
 const params=new URLSearchParams(location.search);
 const criteria=reactive({term:params.get('q')||'',selectedLevel:params.get('level')||'',selectedLanguage:params.get('lang')||'',selectedArea:params.get('area')||'',selectedFormat:params.get('format')||'',sort:params.get('sort')==='recent'?'recent':'',minRating:Number(params.get('rating'))||0,onlyFavorites:params.get('fav')==='1',onlySubmissions:params.get('submissions')==='1',onlyMine:params.get('mine')==='1',onlyBroken:false,onlyReported:false});
 const visibleCount=ref(48);
+const activeFilters=computed(()=>['selectedLevel','selectedLanguage','selectedArea','selectedFormat','sort','minRating','onlyFavorites','onlySubmissions','onlyMine','onlyBroken','onlyReported'].filter(name=>criteria[name]).length);
+const filtersOpen=ref(activeFilters.value>0);
+function clearFilters(){Object.assign(criteria,{selectedLevel:'',selectedLanguage:'',selectedArea:'',selectedFormat:'',sort:'',minRating:0,onlyFavorites:false,onlySubmissions:false,onlyMine:false,onlyBroken:false,onlyReported:false});}
 const filtered=computed(()=>computeFilteredGames(context.value.games,{...criteria,onlyMine:criteria.onlyMine&&context.value.isTeacher},context.value));
 const visible=computed(()=>filtered.value.slice(0,visibleCount.value));
 const options=computed(()=>({level:uniqueLevelValues(context.value.games),language:uniqueLanguageValues(context.value.games),area:uniqueValues(context.value.games,'area'),format:uniqueValues(context.value.games,'format')}));
@@ -25,17 +28,27 @@ defineExpose({setContext});
 </script>
 <template>
   <Teleport to="#catalogueFilters">
-    <label><span>{{ i18n('search_label') }}</span><input id="searchInput" v-model="criteria.term" type="search" :placeholder="i18n('search_placeholder')"></label>
-    <label v-for="filter in [{id:'levelFilter',field:'selectedLevel',options:'level',label:'level',format:levelLabel},{id:'languageFilter',field:'selectedLanguage',options:'language',label:'language',format:languageLabel},{id:'areaFilter',field:'selectedArea',options:'area',label:'area',format:areaLabel},{id:'formatFilter',field:'selectedFormat',options:'format',label:'format',format:v=>v}]" :key="filter.id">
-      <span>{{ i18n(filter.label+'_label') }}</span><select :id="filter.id" v-model="criteria[filter.field]"><option value="">{{ i18n(filter.label+'_all') }}</option><option v-for="value in options[filter.options]" :key="value" :value="value">{{ filter.format(value) }}</option></select>
-    </label>
-    <label><span>{{ i18n('sort_label') }}</span><select id="sortFilter" v-model="criteria.sort" :aria-label="i18n('sort_label')" :title="i18n('sort_recent_help')"><option value="">{{ i18n('sort_default') }}</option><option value="recent">{{ i18n('sort_recent') }}</option></select><small v-if="criteria.sort==='recent'">{{ i18n('sort_recent_help') }}</small></label>
-    <label><span>{{ i18n('rating_min_label') }}</span><select id="ratingFilter" v-model.number="criteria.minRating"><option :value="0">{{ i18n('rating_all_filter') }}</option><option v-for="value in 5" :key="value" :value="value">{{ value }}★{{ value<5?'+':'' }}</option></select></label>
-    <label class="check-wrap"><input id="favoritesOnly" v-model="criteria.onlyFavorites" type="checkbox"><span>{{ i18n('favorites_only') }}</span></label>
-    <label class="check-wrap"><input id="submissionsOnly" v-model="criteria.onlySubmissions" type="checkbox"><span>{{ i18n('submissions_only') }}</span></label>
-    <label v-if="context.isTeacher" id="mineOnlyLabel" class="check-wrap"><input id="mineOnly" v-model="criteria.onlyMine" type="checkbox"><span>{{ i18n('mine_only') }}</span></label>
-    <label v-if="context.isAdmin" id="brokenOnlyLabel" class="check-wrap"><input id="brokenOnly" v-model="criteria.onlyBroken" type="checkbox"><span>{{ i18n('broken_only') }}</span></label>
-    <label v-if="context.isAdmin" id="reportedOnlyLabel" class="check-wrap"><input id="reportedOnly" v-model="criteria.onlyReported" type="checkbox"><span>{{ i18n('reported_only') }}</span></label>
+    <label class="filter-search"><span class="sr-only">{{ i18n('search_label') }}</span><input id="searchInput" v-model="criteria.term" type="search" autocomplete="off" :placeholder="i18n('search_placeholder')"></label>
+    <div class="filter-bar">
+      <button id="filtersToggle" type="button" class="filters-toggle" :aria-expanded="filtersOpen" aria-controls="filterExtra" @click="filtersOpen=!filtersOpen">{{ i18n('filters_toggle') }}<span v-if="activeFilters" class="filters-count">{{ activeFilters }}</span></button>
+    </div>
+    <div id="filterExtra" class="filter-extra" :class="{open:filtersOpen}">
+      <div class="filter-selects">
+      <label v-for="filter in [{id:'levelFilter',field:'selectedLevel',options:'level',label:'level',format:levelLabel},{id:'languageFilter',field:'selectedLanguage',options:'language',label:'language',format:languageLabel},{id:'areaFilter',field:'selectedArea',options:'area',label:'area',format:areaLabel},{id:'formatFilter',field:'selectedFormat',options:'format',label:'format',format:v=>v}]" :key="filter.id">
+        <span>{{ i18n(filter.label+'_label') }}</span><select :id="filter.id" v-model="criteria[filter.field]"><option value="">{{ i18n(filter.label+'_all') }}</option><option v-for="value in options[filter.options]" :key="value" :value="value">{{ filter.format(value) }}</option></select>
+      </label>
+      <label><span>{{ i18n('sort_label') }}</span><select id="sortFilter" v-model="criteria.sort" :aria-label="i18n('sort_label')" :title="i18n('sort_recent_help')"><option value="">{{ i18n('sort_default') }}</option><option value="recent">{{ i18n('sort_recent') }}</option></select><small v-if="criteria.sort==='recent'">{{ i18n('sort_recent_help') }}</small></label>
+      <label><span>{{ i18n('rating_min_label') }}</span><select id="ratingFilter" v-model.number="criteria.minRating"><option :value="0">{{ i18n('rating_all_filter') }}</option><option v-for="value in 5" :key="value" :value="value">{{ value }}★{{ value<5?'+':'' }}</option></select></label>
+      </div>
+      <div class="filter-checks">
+      <label class="check-wrap"><input id="favoritesOnly" v-model="criteria.onlyFavorites" type="checkbox"><span>{{ i18n('favorites_only') }}</span></label>
+      <label class="check-wrap"><input id="submissionsOnly" v-model="criteria.onlySubmissions" type="checkbox"><span>{{ i18n('submissions_only') }}</span></label>
+      <label v-if="context.isTeacher" id="mineOnlyLabel" class="check-wrap"><input id="mineOnly" v-model="criteria.onlyMine" type="checkbox"><span>{{ i18n('mine_only') }}</span></label>
+      <label v-if="context.isAdmin" id="brokenOnlyLabel" class="check-wrap"><input id="brokenOnly" v-model="criteria.onlyBroken" type="checkbox"><span>{{ i18n('broken_only') }}</span></label>
+      <label v-if="context.isAdmin" id="reportedOnlyLabel" class="check-wrap"><input id="reportedOnly" v-model="criteria.onlyReported" type="checkbox"><span>{{ i18n('reported_only') }}</span></label>
+        <button v-if="activeFilters" type="button" id="filtersClear" class="filters-clear" @click="clearFilters">{{ i18n('filters_clear') }}</button>
+      </div>
+    </div>
   </Teleport>
   <div class="results-head"><h2>{{ i18n('section_title') }}</h2><p id="resultCount">{{ i18n('result_count',filtered.length,context.games.length) }}</p></div>
   <p v-if="context.error" role="alert">{{ i18n('catalogue_load_error') }}</p>

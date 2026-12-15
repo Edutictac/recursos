@@ -1,4 +1,4 @@
-const CACHE_NAME = "recursos-v1.29.3-gemini-check";
+const CACHE_NAME = "recursos-v1.30.0-redisseny-visual";
 const APP_SHELL = [
   "./",
   "./index.html",
