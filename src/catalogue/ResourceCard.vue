@@ -51,6 +51,7 @@ const activityUrl=computed(()=>{
   player.searchParams.set('title',props.game.title||'');
   return player.href;
 });
+const downloads=computed(()=>{props.context;const lang=getLang()==='va'?'ca':getLang();return (props.game.downloads||[]).map(item=>({name:item.name,url:safeUrl(item.url),label:item.labels?.[lang]||item.labels?.es||item.name})).filter(item=>item.url);});
 const embedded=computed(()=>props.game.flash||props.game.provider==='teacher-package'||['jclic','llibres','educrea'].includes(props.game.format));
 function open() {
   if(!url.value)return;
@@ -100,6 +101,7 @@ async function action(type,value) {
       <span v-if="game.flash" class="tag flash">Flash</span>
     </div>
     <p v-if="hasNotes" class="note" :title="notes">{{ notes }}</p><p v-if="healthText" class="health">{{ healthText }}</p>
+    <ul v-if="downloads.length" class="downloads" :aria-label="i18n('download_formats')"><li v-for="item in downloads" :key="item.name"><a :href="item.url" download :title="i18n('download_format',item.label)" :aria-label="i18n('download_format',item.label)">{{ item.label }}</a></li></ul>
     <p v-if="game._isSubmission&&game._submittedBy" class="note submission-by">{{ i18n('submission_by',game._submittedBy) }}</p>
     <div class="card-foot">
       <div class="rating" role="group" :aria-label="i18n('rating_group_label')">

@@ -305,3 +305,15 @@ test('reobrir una activitat JClic deté el reproductor anterior',async({page})=>
  await page.locator('#jclicClose').click();
  expect(await page.evaluate(()=>window.__closeEnded)).toBe(true);
 });
+
+test('una publicació d’EduCrea oferix tots els seus formats per a descarregar',async({page})=>{
+ const file=(name,ca,es)=>({name,labels:{ca,es,en:es},url:'http://127.0.0.1/api/educrea/public/one/files/'+name});
+ const activity={provider:'edutictac-educrea',external_id:'one',title:'L’hort',format:'educrea',play_url:'/educrea/activity',subject:'General',metadata_json:{downloads:[file('ficha.pdf','PDF','PDF'),file('ficha-alumnado.pdf','PDF alumnat','PDF alumnado'),{name:'roin',labels:{ca:'Roín'},url:'javascript:alert(1)'}]}};
+ const plain={...activity,external_id:'two',title:'Sense formats',metadata_json:{}};
+ await bank(page,{items:[],educrea:[activity,plain]});
+ const card=page.locator('#grid article',{hasText:'L’hort'});
+ await expect(card.locator('.downloads a')).toHaveText(['PDF','PDF alumnat']);
+ await expect(card.locator('.downloads a').first()).toHaveAttribute('href',/files\/ficha\.pdf$/);
+ await expect(card.locator('.downloads a').first()).toHaveAttribute('aria-label','Descarrega: PDF');
+ await expect(page.locator('#grid article',{hasText:'Sense formats'}).locator('.downloads')).toHaveCount(0);
+});

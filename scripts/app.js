@@ -128,6 +128,7 @@ function federatedGame(resource) {
     external_id: resource.external_id,
     indexed_at: resource.indexed_at || "",
     owned: resource.owned === true,
+    downloads: Array.isArray(resource.metadata_json?.downloads) ? resource.metadata_json.downloads : [],
     _isFederated: true,
   };
 }
