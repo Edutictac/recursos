@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 
 FILES = (
-    'index.html', 'jclic.html', 'favicon.ico', 'manifest.json',
+    'index.html', 'flash.html', 'jclic.html', 'favicon.ico', 'manifest.json',
     'robots.txt', 'sitemap.xml', 'sw.js', 'LICENSE',
 )
 PATTERNS = (

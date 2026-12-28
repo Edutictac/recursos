@@ -13,7 +13,7 @@ class FrontendPackageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / 'release'
             manifest = module.package(Path(__file__).parents[1], output)
-            for name in ['index.html', 'assets/ui/catalogue.js', 'scripts/language-preference.js', 'assets/ui/licenses/vue-MIT.txt']:
+            for name in ['index.html', 'flash.html', 'jclic.html', 'scripts/web-url.js', 'assets/ui/catalogue.js', 'scripts/language-preference.js', 'assets/ui/licenses/vue-MIT.txt']:
                 self.assertIn(name, manifest)
             for name in module.SHARED + ('src', '.git', '.env', 'package.json', 'scripts/package-frontend.py'):
                 self.assertFalse((output / name).exists(), name)
