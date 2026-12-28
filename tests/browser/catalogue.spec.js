@@ -330,3 +330,14 @@ test('JClic descarta un projecte sense URL web tant en la targeta com en el repr
  await page.goto(url);
  expect(await page.evaluate(()=>Boolean(window.projectLoaded))).toBe(false);
 });
+
+test('l’exemple d’importació tracta les metadades com a text i filtra els enllaços',async({page})=>{
+ await bank(page,{items:games.slice(0,1)});
+ const result=await page.evaluate(async()=>{
+  const {createActivityCard}=await import('/scripts/integration-example.js');
+  const card=createActivityCard({area:'<b>Àrea</b>',levels:['<i>Nivell</i>'],notes:'<em>Nota</em>',url:'data:text/plain,demo'});
+  return [card.querySelectorAll('b,i,em,a[href]').length,card.textContent];
+ });
+ expect(result[0]).toBe(0);
+ expect(result[1]).toContain('<em>Nota</em>');
+});

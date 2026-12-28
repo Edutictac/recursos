@@ -1,3 +1,5 @@
+import { webUrl } from './web-url.js';
+
 /**
  * EJEMPLO DE INTEGRACIÓN: Actividades desde APIs
  * 
@@ -169,7 +171,7 @@ function createActivityCard(activity) {
   badge.className = 'source-badge';
   badge.style.cssText = `
     display: inline-block;
-    background: ${activity.sourceColor || '#ccc'};
+    background: #ccc;
     color: white;
     padding: 2px 8px;
     border-radius: 3px;
@@ -177,6 +179,7 @@ function createActivityCard(activity) {
     font-weight: bold;
     margin-bottom: 8px;
   `;
+  if (activity.sourceColor) badge.style.backgroundColor = activity.sourceColor;
   badge.textContent = activity.source || 'Desconocida';
 
   const title = document.createElement('h3');
@@ -185,14 +188,21 @@ function createActivityCard(activity) {
 
   const meta = document.createElement('div');
   meta.style.cssText = 'font-size: 12px; color: #666; margin: 8px 0;';
-  meta.innerHTML = `
-    <div>📚 ${activity.area || 'Sin categoría'}</div>
-    <div>🎓 ${activity.levels?.join(', ') || 'Sin nivel'}</div>
-    ${activity.notes ? `<div>ℹ️ ${activity.notes}</div>` : ''}
-  `;
+  const details = [
+    `📚 ${activity.area || 'Sin categoría'}`,
+    `🎓 ${activity.levels?.join(', ') || 'Sin nivel'}`,
+  ];
+  if (activity.notes) details.push(`ℹ️ ${activity.notes}`);
+  for (const text of details) {
+    const row = document.createElement('div');
+    row.textContent = text;
+    meta.appendChild(row);
+  }
 
   const link = document.createElement('a');
-  link.href = activity.url;
+  const url = webUrl(activity.url, document.baseURI);
+  if (url) link.href = url;
+  link.rel = 'noopener noreferrer';
   link.target = '_blank';
   link.style.cssText = `
     display: inline-block;
@@ -209,7 +219,7 @@ function createActivityCard(activity) {
   card.appendChild(badge);
   card.appendChild(title);
   card.appendChild(meta);
-  card.appendChild(link);
+  if (url) card.appendChild(link);
 
   return card;
 }
