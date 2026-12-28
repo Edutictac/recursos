@@ -3549,7 +3549,7 @@ var Lo = ["aria-busy"], Ro = [
 		async function ne() {
 			if (!_ || s.value || c.value || !o.value.logged_in && !o.value.student_logged_in) return;
 			let e = g, t = o.value, n = await C();
-			_ && e === g && !s.value && [
+			!n.unavailable && _ && e === g && !s.value && [
 				"logged_in",
 				"student_logged_in",
 				"student_code",

@@ -93,3 +93,17 @@ test('en recuperar el focus es comprova si el compte docent encara està actiu',
  await expect(page.locator('#packageDialog')).not.toBeVisible();
  await expect(page.locator('#loginBtn')).toHaveAttribute('href','/api/auth/login');
 });
+
+test('una fallada de xarxa en recuperar el focus no tanca la sessió ni esborra el formulari',async({page})=>{
+ await bank(page,{teacher:true});
+ await page.locator('#publishPackageBtn').click();
+ await page.locator('#packageTitle').fill('Esborrany');
+ let failed=0;
+ await page.route('**/api/auth/me',route=>{failed++;return route.abort();});
+ await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ await expect.poll(()=>failed).toBe(1);
+ await page.waitForTimeout(300);
+ await expect(page.locator('#packageDialog')).toBeVisible();
+ await expect(page.locator('#packageTitle')).toHaveValue('Esborrany');
+ expect(failed).toBe(1);
+});

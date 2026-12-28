@@ -214,7 +214,7 @@ export async function authMe() {
   try {
     return await api("/auth/me");
   } catch {
-    return { logged_in: false, admin: false, sub: "" };
+    return { logged_in: false, admin: false, sub: "", unavailable: true };
   }
 }
 

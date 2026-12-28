@@ -32,7 +32,8 @@ async function recheck(){
   if(!active||busy.value||checking.value||(!identity.value.logged_in&&!identity.value.student_logged_in))return;
   const request=sequence, previous=identity.value;
   const me=await authMe();
-  if(active&&request===sequence&&!busy.value&&['logged_in','student_logged_in','student_code','sub','admin'].some(key=>me[key]!==previous[key])){
+  // Sense resposta no sabem si el compte ha canviat: no perdem el que s'està escrivint.
+  if(!me.unavailable&&active&&request===sequence&&!busy.value&&['logged_in','student_logged_in','student_code','sub','admin'].some(key=>me[key]!==previous[key])){
     await props.onSessionChange();
   }
 }
