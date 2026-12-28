@@ -1,4 +1,4 @@
-import { webUrl } from "./web-url.js";
+import { jclicProjectUrl } from "./web-url.js";
 
 const JCLIC_SRC = "./assets/jclic/jclic.min.js";
 
@@ -72,7 +72,7 @@ function parseJClicUrl(url) {
   try {
     const parsed = new URL(url, window.location.origin);
     return {
-      project: webUrl(parsed.searchParams.get("project"), parsed.href),
+      project: jclicProjectUrl(parsed.searchParams.get("project")),
       title: parsed.searchParams.get("title") || "",
     };
   } catch {

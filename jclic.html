@@ -96,9 +96,9 @@ window.JClicDataOptions = { noInit: true };
   <div id="player" class="player JClic"></div>
 </div>
 <script type="module">
-import { webUrl } from "./scripts/web-url.js";
+import { jclicProjectUrl } from "./scripts/web-url.js";
 const params = new URLSearchParams(window.location.search);
-const project = webUrl(params.get('project'), location.href);
+const project = jclicProjectUrl(params.get('project'));
 const title = params.get('title');
 const player = document.getElementById('player');
 const activityName = document.getElementById('activityName');

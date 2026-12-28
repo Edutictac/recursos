@@ -1,3 +1,5 @@
+import { flashFileUrl } from "./web-url.js";
+
 const RUFFLE_SRC = "./assets/ruffle/ruffle.js";
 const REMOTE_FLASH_BASE = "https://recursos.edutictac.es/assets/flash/";
 
@@ -17,7 +19,10 @@ if (flashFullscreen) {
   flashFullscreen.addEventListener("click", toggleFlashFullscreen);
 }
 
-export async function openFlashDialog(url, title) {
+export async function openFlashDialog(raw, title) {
+  const url = flashFileUrl(raw);
+  if (!url) return;
+
   flashTitle.textContent = title;
   flashContainer.innerHTML = "";
   flashDialog.showModal();

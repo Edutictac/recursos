@@ -118,7 +118,7 @@ test('títols i notes amb HTML queden inerts i URL executables no creen enllaço
 test('cada activitat ofereix un enllaç directe, també les que utilitzen reproductor',async({page})=>{
  const items=[
   {title:'Web',url:'https://games.example.test/a'},
-  {title:'JClic',format:'jclic',url:'/jclic.html?project=https%3A%2F%2Fexample.test%2Fa.jclic.zip'},
+  {title:'JClic',format:'jclic',url:'/jclic.html?project=https%3A%2F%2Fclic.xtec.cat%2Fprojects%2Fa.jclic.zip'},
   {title:'Flash',flash:true,url:'/assets/flash/test.swf'},
  ];
  await bank(page,{items});
@@ -189,7 +189,7 @@ test('si falta el catàleg inicial recupera el catàleg complet',async({page})=>
 
 for(const format of ['flash','jclic','eduhoot','h5p','scorm']){
  test(`el reproductor ${format} conserva la seua integració`,async({page})=>{
-  const url=format==='jclic'?'/jclic.html?project=https%3A%2F%2Fexample.test%2Fproject.jclic.zip&title=Project':format==='flash'?'/assets/flash/test.swf':'/activity-view';
+  const url=format==='jclic'?'/jclic.html?project=https%3A%2F%2Fclic.xtec.cat%2Fprojects%2Fproject.jclic.zip&title=Project':format==='flash'?'/assets/flash/test.swf':'/activity-view';
   await bank(page,{items:[{title:'Player test',url,format,flash:format==='flash'}]});
   if(['h5p','scorm','eduhoot'].includes(format)){
    await expect(page.locator('.card-image-link')).toHaveAttribute('target','_blank');
@@ -203,7 +203,7 @@ for(const format of ['flash','jclic','eduhoot','h5p','scorm']){
   await page.route('**/activity-view',route=>route.fulfill({contentType:'text/html',body:'<p>Activity</p>'}));
   await page.locator('.card-image-link').click();
   if(format==='flash')await expect.poll(()=>page.evaluate(()=>window.loadedFlash)).toContain('/assets/flash/test.swf');
-  else if(format==='jclic')expect(await page.evaluate(()=>window.loadedJClic)).toBe('https://example.test/project.jclic.zip');
+  else if(format==='jclic')expect(await page.evaluate(()=>window.loadedJClic)).toBe('https://clic.xtec.cat/projects/project.jclic.zip');
   else{await expect(page.locator('#iframeContainer iframe')).not.toHaveAttribute('sandbox',/.*/);await expect(page.locator('#iframeDialog')).toBeVisible();}
  });
 }
@@ -285,7 +285,7 @@ test('el filtre de publicacions pròpies només mostra les de l’usuari',async(
 });
 
 test('reobrir una activitat JClic deté el reproductor anterior',async({page})=>{
- const url='/jclic.html?project=https%3A%2F%2Fexample.test%2Fone.jclic.zip&title=One';
+ const url='/jclic.html?project=https%3A%2F%2Fclic.xtec.cat%2Fprojects%2Fone.jclic.zip&title=One';
  await bank(page,{items:[{title:'Player test',url,format:'jclic'}]});
  await page.evaluate(()=>{
   const container=document.querySelector('#jclicContainer');
@@ -340,4 +340,28 @@ test('l’exemple d’importació tracta les metadades com a text i filtra els e
  });
  expect(result[0]).toBe(0);
  expect(result[1]).toContain('<em>Nota</em>');
+});
+
+// JClic i Ruffle s'executen amb l'origen i la sessió del Banc.
+for(const project of ['https://example.test/demo.jclic','https://clic.xtec.cat.example.test/projects/demo.jclic','https://clic.xtec.cat/projects/../demo.jclic','/api/packages/demo/demo.jclic.zip'])test(`JClic no carrega un projecte de fora del catàleg: ${project}`,async({page})=>{
+ const url='/jclic.html?project='+encodeURIComponent(project);
+ await bank(page,{items:[{title:'Demo',url,format:'jclic'}]});
+ await page.addInitScript(()=>{window.JClicObject={loadProject:()=>{window.projectLoaded=true;}};});
+ await page.route('**/assets/jclic/jclic.min.js',route=>route.fulfill({contentType:'text/javascript',body:''}));
+ await page.reload();
+ await page.locator('.card-image-link').click();
+ await expect.soft(page.locator('#jclicDialog')).not.toBeVisible();
+ await page.goto(url);
+ await expect(page.locator('#activityName')).toHaveText('Sense activitat');
+ expect(await page.evaluate(()=>Boolean(window.projectLoaded))).toBe(false);
+});
+
+for(const file of ['https://example.test/assets/flash/demo.swf','/assets/flash/../../api/demo.swf'])test(`Flash no carrega un fitxer de fora del catàleg: ${file}`,async({page})=>{
+ await page.addInitScript(()=>{window.RufflePlayer={newest:()=>({createPlayer:()=>{const el=document.createElement('div');el.load=async()=>{window.flashLoaded=true;};return el;}})};});
+ await bank(page,{items:[{title:'Demo',url:file,flash:true,format:'flash'}]});
+ await page.locator('.card-image-link').click();
+ await expect.soft(page.locator('#flashDialog')).not.toBeVisible();
+ await page.goto('/flash.html?url='+encodeURIComponent(file));
+ await expect(page.locator('#player')).toContainText('No se ha podido cargar');
+ expect(await page.evaluate(()=>Boolean(window.flashLoaded))).toBe(false);
 });
