@@ -66,3 +66,30 @@ test('canvi de sessió pendent bloqueja preferències fins i tot si tanquem el d
  expect(model.calls).toHaveLength(0);
  release();await expect(page.locator('#studentLogoutBtn')).toBeEnabled();await expect(page.locator('.fav-btn')).toBeEnabled();
 });
+
+test('eixir en una pestanya neteja el codi i els favorits en les altres',async({page,context})=>{
+ const model=await bank(page);
+ await credentials(page);await page.locator('#studentSendBtn').click();
+ await expect(page.locator('#studentLogoutBtn')).toBeEnabled();
+ const other=await context.newPage();
+ const second=await bank(other);
+ second.student=true;await other.reload();
+ await expect(other.locator('#studentLogoutBtn')).toContainText('TEST01');
+ await expect(other.locator('.fav-btn')).toHaveAttribute('aria-pressed','true');
+ second.student=false;
+ await page.locator('#studentLogoutBtn').click();
+ await expect(page.locator('#studentLoginBtn')).toBeEnabled();
+ expect(model.student).toBe(false);
+ await expect(other.locator('#studentLoginBtn')).toBeEnabled();
+ await expect(other.locator('.fav-btn')).toHaveAttribute('aria-pressed','false');
+});
+
+test('en recuperar el focus es comprova si el compte docent encara està actiu',async({page})=>{
+ const model=await bank(page,{teacher:true});
+ await page.locator('#publishPackageBtn').click();
+ await expect(page.locator('#packageDialog')).toBeVisible();
+ model.teacher=false;
+ await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ await expect(page.locator('#packageDialog')).not.toBeVisible();
+ await expect(page.locator('#loginBtn')).toHaveAttribute('href','/api/auth/login');
+});

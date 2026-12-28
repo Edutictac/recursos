@@ -3543,26 +3543,44 @@ var Po = ["aria-busy"], Fo = [
 		function ne() {
 			s.value || c.value || (te() ? (x.value = !1, i.onPublishPackage?.()) : x.value = !0);
 		}
-		function re() {
+		let re = typeof BroadcastChannel == "function" ? new BroadcastChannel("recursos-session") : null;
+		re && (re.onmessage = () => {
+			_ && i.onSessionChange();
+		});
+		function ie() {
+			return re?.postMessage("changed"), i.onSessionChange();
+		}
+		async function w() {
+			if (!_ || s.value || c.value || !o.value.logged_in && !o.value.student_logged_in) return;
+			let e = g, t = o.value, n = await b();
+			_ && e === g && !s.value && [
+				"logged_in",
+				"student_logged_in",
+				"student_code",
+				"sub",
+				"admin"
+			].some((e) => n[e] !== t[e]) && await i.onSessionChange();
+		}
+		function T() {
 			return "/api/auth/login";
 		}
-		async function ie() {
+		async function E() {
 			let e = ++g, t = a.value.epoch;
 			o.value = {}, c.value = !0;
 			let n = await b();
 			_ && e === g && t === m.preferenceEpoch && (o.value = n, m.isTeacher = !!n.logged_in, c.value = !1);
 		}
-		function w(e) {
+		function ae(e) {
 			let n = e.epoch !== a.value.epoch || e.backendMode !== a.value.backendMode;
 			a.value = {
 				...e,
 				language: t()
-			}, n && (ee(), x.value = !1, o.value = {}, c.value = !1, ++g, _ && e.backendMode === "remote" && ie());
+			}, n && (ee(), x.value = !1, o.value = {}, c.value = !1, ++g, _ && e.backendMode === "remote" && E());
 		}
-		async function T() {
+		async function D() {
 			s.value || (y(), d.value.showModal(), await Rn(), f.value?.focus());
 		}
-		async function E() {
+		async function O() {
 			if (s.value || !_ || a.value.epoch !== m.preferenceEpoch) return;
 			let e = p.value.trim(), t = h.value.trim();
 			if (h.value = "", !e || !t) l.value = "student_login_missing", u.value = !0;
@@ -3574,7 +3592,7 @@ var Po = ["aria-busy"], Fo = [
 						pin: t
 					});
 					if (t = "", await n, !_) return;
-					ee(), await i.onSessionChange();
+					ee(), await ie();
 				} catch {
 					_ && d.value?.open && (l.value = "student_login_error", u.value = !0);
 				} finally {
@@ -3582,11 +3600,11 @@ var Po = ["aria-busy"], Fo = [
 				}
 			}
 		}
-		async function ae() {
+		async function k() {
 			if (!s.value && _ && a.value.epoch === m.preferenceEpoch) {
 				s.value = !0, i.onBusy(!0), l.value = "";
 				try {
-					await C(), _ && await i.onSessionChange();
+					await C(), _ && await ie();
 				} catch {
 					_ && (l.value = "session_error", u.value = !0);
 				} finally {
@@ -3594,17 +3612,17 @@ var Po = ["aria-busy"], Fo = [
 				}
 			}
 		}
-		function D() {
+		function A() {
 			_ = !1, ++g, ee(), o.value = {}, c.value = !0;
 		}
-		async function O(e) {
-			e.persisted && (_ = !0, await i.onSessionChange(), ie());
+		async function j(e) {
+			e.persisted && (_ = !0, await i.onSessionChange(), E());
 		}
 		return Nr(() => {
-			window.addEventListener("pagehide", D), window.addEventListener("pageshow", O);
+			window.addEventListener("focus", w), window.addEventListener("pagehide", A), window.addEventListener("pageshow", j);
 		}), Pr(() => {
-			D(), window.removeEventListener("pagehide", D), window.removeEventListener("pageshow", O);
-		}), r({ setContext: w }), (e, t) => (Y(), X(J, null, [
+			A(), re?.close(), window.removeEventListener("focus", w), window.removeEventListener("pagehide", A), window.removeEventListener("pageshow", j);
+		}), r({ setContext: ae }), (e, t) => (Y(), X(J, null, [
 			(Y(), Hi(gr, { to: "#authMount" }, [a.value.backendMode === "remote" ? (Y(), X("div", Zs, [
 				Z("div", Qs, [
 					!c.value && !o.value.central ? (Y(), X("a", {
@@ -3622,13 +3640,13 @@ var Po = ["aria-busy"], Fo = [
 						id: "studentLoginBtn",
 						class: "btn-auth secondary",
 						disabled: s.value || c.value,
-						onClick: T
+						onClick: D
 					}, B(v("student_login_btn")), 9, ec)) : o.value.central ? Q("", !0) : (Y(), X("button", {
 						key: 2,
 						id: "studentLogoutBtn",
 						class: "btn-auth secondary",
 						disabled: s.value || c.value,
-						onClick: ae
+						onClick: k
 					}, B(v("student_logout_btn", o.value.student_code || "")), 9, tc)),
 					Z("button", {
 						id: "publishPackageBtn",
@@ -3640,7 +3658,7 @@ var Po = ["aria-busy"], Fo = [
 				]),
 				x.value && !te() && !c.value ? (Y(), X("p", rc, [Zi(B(v(o.value.student_logged_in ? "publish_login_student" : "publish_login_required")) + " ", 1), Z("a", {
 					id: "publishLoginLink",
-					href: re()
+					href: T()
 				}, B(v("publish_login_link")), 9, ic)])) : Q("", !0),
 				l.value === "session_error" ? (Y(), X("p", ac, B(v(l.value)), 1)) : Q("", !0)
 			])) : Q("", !0)])),
@@ -3661,7 +3679,7 @@ var Po = ["aria-busy"], Fo = [
 				}
 			}, [Z("h2", oc, B(v("student_dialog_title")), 1), Z("form", {
 				id: "studentForm",
-				onSubmit: Do(E, ["prevent"])
+				onSubmit: Do(O, ["prevent"])
 			}, [
 				Z("div", sc, [Z("label", null, [Z("span", null, B(v("student_code_label")), 1), q(Z("input", {
 					ref_key: "codeInput",

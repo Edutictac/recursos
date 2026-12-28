@@ -21,6 +21,21 @@ function publish(){
   if(isTeacher()){loginNeeded.value=false;props.onPublishPackage?.();return;}
   loginNeeded.value=true;
 }
+// Les pestanyes compartixen la galeta. Només avisem del canvi, sense enviar la identitat.
+const sessions=typeof BroadcastChannel==='function'?new BroadcastChannel('recursos-session'):null;
+if(sessions)sessions.onmessage=()=>{if(active)void props.onSessionChange();};
+function sessionChanged(){
+  sessions?.postMessage('changed');
+  return props.onSessionChange();
+}
+async function recheck(){
+  if(!active||busy.value||checking.value||(!identity.value.logged_in&&!identity.value.student_logged_in))return;
+  const request=sequence, previous=identity.value;
+  const me=await authMe();
+  if(active&&request===sequence&&!busy.value&&['logged_in','student_logged_in','student_code','sub','admin'].some(key=>me[key]!==previous[key])){
+    await props.onSessionChange();
+  }
+}
 function loginUrl(){return '/api/auth/login';}
 async function identify(){
   const request=++sequence, epoch=context.value.epoch;
@@ -44,20 +59,20 @@ async function authenticate(){
     const pending=studentLogin({publicCode,pin:submittedPin});submittedPin='';
     await pending;
     if(!active)return;
-    close();await props.onSessionChange();
+    close();await sessionChanged();
   }catch{if(active&&dialog.value?.open){feedback.value='student_login_error';error.value=true;}}
   finally{submittedPin='';busy.value=false;props.onBusy(false);}
 }
 async function logout(){
   if(busy.value||!active||context.value.epoch!==state.preferenceEpoch)return;busy.value=true;props.onBusy(true);feedback.value='';
-  try{await studentLogout();if(active)await props.onSessionChange();}
+  try{await studentLogout();if(active)await sessionChanged();}
   catch{if(active){feedback.value='session_error';error.value=true;}}
   finally{busy.value=false;props.onBusy(false);}
 }
 function hide(){active=false;++sequence;close();identity.value={};checking.value=true;}
 async function show(event){if(!event.persisted)return;active=true;await props.onSessionChange();void identify();}
-onMounted(()=>{window.addEventListener('pagehide',hide);window.addEventListener('pageshow',show);});
-onBeforeUnmount(()=>{hide();window.removeEventListener('pagehide',hide);window.removeEventListener('pageshow',show);});
+onMounted(()=>{window.addEventListener('focus',recheck);window.addEventListener('pagehide',hide);window.addEventListener('pageshow',show);});
+onBeforeUnmount(()=>{hide();sessions?.close();window.removeEventListener('focus',recheck);window.removeEventListener('pagehide',hide);window.removeEventListener('pageshow',show);});
 defineExpose({setContext});
 </script>
 <template>
