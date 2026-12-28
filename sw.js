@@ -1,4 +1,4 @@
-const CACHE_NAME = "recursos-v1.31.0-formats-descarrega";
+const CACHE_NAME = "recursos-v1.31.1-enllacos-segurs";
 const APP_SHELL = [
   "./",
   "./index.html",
