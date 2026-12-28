@@ -3,7 +3,7 @@ import {ref,reactive,shallowRef,computed,onMounted,onBeforeUnmount,nextTick} fro
 import {i18n,getLang,areaLabel,languageLabel,levelLabel} from '/scripts/i18n.js';
 import {uniqueValues,uniqueLanguageValues} from '/scripts/filters.js';
 import {submitActivity,listMyPackages,uploadPackage,replacePackageFile,deletePackage,PACKAGE_MAX_BYTES,PACKAGE_EXTENSIONS} from '/scripts/api.js';
-import {openIframeDialog} from '/scripts/external.js';
+import {openIframeDialog,closeIframeDialog} from '/scripts/external.js';
 import {state} from '/scripts/state.js';
 const props=defineProps({onChanged:Function});
 const STAGES=['Infantil','Primaria','Secundaria'];
@@ -34,7 +34,12 @@ function isGemini(value){try{const u=new URL(value);return u.hostname==='share.g
 function validUrl(value){try{const url=new URL(value);return ['http:','https:'].includes(url.protocol)&&!url.username&&!url.password;}catch{return false;}}
 function setKind(next){if(busy.value)return;kind.value=next;feedback.value='';failed.value=false;}
 function reset(){linkUrl.value='';Object.assign(draft,{title:'',description:'',area:'',stage:'',language:'',license:'CC BY-SA',author:'',confirm:false});file.value=null;if(fileInput.value)fileInput.value.value='';feedback.value='';failed.value=false;}
-function close(){++generation;dialog.value?.close();reset();replacing.value='';}
+function close(){
+  ++generation;
+  if(dialog.value?.open){closeIframeDialog();dialog.value.close();}
+  reset();replacing.value='';mine.value=[];loadingMine.value=false;
+  if(replaceInput.value)replaceInput.value.value='';
+}
 function setContext(next){if(next.epoch!==context.value.epoch||next.backendMode!==context.value.backendMode)close();context.value={...next,language:getLang()};}
 async function refreshMine(){
   const token=generation;loadingMine.value=true;

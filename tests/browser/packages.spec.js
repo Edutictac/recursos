@@ -115,3 +115,16 @@ test('la marca de propietat no substituïx la comprovació del compte docent',as
  await expect(page.locator('#loginBtn')).toHaveAttribute('href','/api/auth/login');
  await expect(page.locator('.owner-edit-btn,.owner-delete-btn')).toHaveCount(0);
 });
+
+test('canviar de compte tanca la previsualització i buida els paquets anteriors',async({page})=>{
+ const model=await bank(page,{teacher:true});const api=await packagesApi(page);
+ api.items.push(packageItem('demo','Paquet anterior'));
+ await page.locator('#publishPackageBtn').click();
+ await page.locator('#packageMineList button').first().click();
+ await expect(page.locator('#iframeDialog')).toBeVisible();
+ model.teacher=false;
+ await page.evaluate(()=>window.dispatchEvent(new Event('edutictac:sessionchange')));
+ await expect(page.locator('#packageDialog')).not.toBeVisible();
+ await expect.soft(page.locator('#packageMineList li')).toHaveCount(0);
+ await expect(page.locator('#iframeContainer iframe')).toHaveCount(0);
+});
