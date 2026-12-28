@@ -1,3 +1,5 @@
+import { webUrl } from "./web-url.js";
+
 const JCLIC_SRC = "./assets/jclic/jclic.min.js";
 
 const jclicDialog = document.querySelector("#jclicDialog");
@@ -70,7 +72,7 @@ function parseJClicUrl(url) {
   try {
     const parsed = new URL(url, window.location.origin);
     return {
-      project: parsed.searchParams.get("project") || "",
+      project: webUrl(parsed.searchParams.get("project"), parsed.href),
       title: parsed.searchParams.get("title") || "",
     };
   } catch {

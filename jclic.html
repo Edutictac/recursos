@@ -95,9 +95,10 @@ window.JClicDataOptions = { noInit: true };
   </header>
   <div id="player" class="player JClic"></div>
 </div>
-<script>
+<script type="module">
+import { webUrl } from "./scripts/web-url.js";
 const params = new URLSearchParams(window.location.search);
-const project = params.get('project');
+const project = webUrl(params.get('project'), location.href);
 const title = params.get('title');
 const player = document.getElementById('player');
 const activityName = document.getElementById('activityName');
@@ -107,7 +108,9 @@ const fullscreenButton = document.getElementById('fullscreenButton');
 function decodeTitle() {
   if (title) return title.trim() || 'JClic';
   if (!project) return 'JClic';
-  const fileName = decodeURIComponent(project).split('/').pop() || project;
+  const segment = new URL(project).pathname.split('/').pop() || '';
+  let fileName = segment;
+  try { fileName = decodeURIComponent(segment); } catch { /* Conserva el nom original. */ }
   return fileName.replace(/\.jclic(\.zip)?$/i, '').replace(/[_-]+/g, ' ').trim() || 'JClic';
 }
 

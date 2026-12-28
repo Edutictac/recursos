@@ -318,3 +318,15 @@ test('una publicació d’EduCrea oferix tots els seus formats per a descarregar
  await expect(card.locator('.downloads a').first()).toHaveAttribute('aria-label','Descarrega: PDF');
  await expect(page.locator('#grid article',{hasText:'Sense formats'}).locator('.downloads')).toHaveCount(0);
 });
+
+test('JClic descarta un projecte sense URL web tant en la targeta com en el reproductor',async({page})=>{
+ const url='/jclic.html?project=data%3Atext%2Fplain%2Cdemo';
+ await bank(page,{items:[{title:'Demo',url,format:'jclic'}]});
+ await page.addInitScript(()=>{window.JClicObject={loadProject:()=>{window.projectLoaded=true;}};});
+ await page.route('**/assets/jclic/jclic.min.js',route=>route.fulfill({contentType:'text/javascript',body:''}));
+ await page.reload();
+ await page.locator('.card-image-link').click();
+ await expect.soft(page.locator('#jclicDialog')).not.toBeVisible();
+ await page.goto(url);
+ expect(await page.evaluate(()=>Boolean(window.projectLoaded))).toBe(false);
+});
