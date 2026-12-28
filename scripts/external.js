@@ -33,9 +33,11 @@ export function openIframeDialog(raw, title, kind) {
   const frame = document.createElement("iframe");
   frame.src = url;
   frame.title = title || "";
-  // El visor de paquets usa IndexedDB i un service worker en un origen separat.
-  const permissions = kind === "package" ? "allow-scripts allow-same-origin allow-downloads"
-    : kind === "book" ? "allow-downloads" : "allow-scripts";
+  // El visor de paquets usa IndexedDB i un service worker en un origen separat. Les activitats
+  // necessiten formularis, avisos i enllaços externs, però no poden canviar la pàgina del Banc.
+  const permissions = kind === "package"
+    ? "allow-scripts allow-same-origin allow-downloads allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox"
+    : kind === "book" ? "allow-downloads" : "allow-scripts allow-downloads";
   frame.setAttribute("sandbox", permissions);
   frame.referrerPolicy = "no-referrer";
   frame.setAttribute("allowfullscreen", "");

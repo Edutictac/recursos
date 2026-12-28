@@ -135,7 +135,7 @@ test('el visor extern queda limitat al marc i es descarrega amb Escape',async({p
  await page.reload();
  await page.locator('#grid article',{hasText:'Paquet de prova'}).locator('.card-image-link').click();
  const frame=page.locator('#iframeContainer iframe');
- await expect.soft(frame).toHaveAttribute('sandbox','allow-scripts allow-same-origin allow-downloads');
+ await expect.soft(frame).toHaveAttribute('sandbox','allow-scripts allow-same-origin allow-downloads allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox');
  await expect.soft(frame).toHaveAttribute('referrerpolicy','no-referrer');
  await page.keyboard.press('Escape');
  await expect(frame).toHaveCount(0);
@@ -149,4 +149,27 @@ test('els paquets han de vindre d’un visor web separat',async({page})=>{
  await page.locator('#publishPackageBtn').click();
  await expect(page.locator('#packageMineList li')).toHaveCount(api.items.length);
  await expect(page.locator('#packageMineList li button:first-child:enabled')).toHaveCount(0);
+});
+
+test('un paquet pot validar formularis, mostrar avisos i obrir enllaços, però no canviar la pàgina del Banc',async({page,context})=>{
+ await bank(page);const api=await packagesApi(page);
+ api.items.push(packageItem('demo','Qüestionari'));
+ await page.route(`${VIEWER}/**`,route=>route.fulfill({contentType:'text/html',body:`<!doctype html><form onsubmit="event.preventDefault();document.title='ok';this.dataset.sent='1'"><button id="send">Envia</button></form>
+  <button id="alert" onclick="alert('Molt bé')">Avís</button><a id="link" target="_blank" href="${VIEWER}/ajuda">Ajuda</a>
+  <button id="top" onclick="try{top.location='${VIEWER}/fora'}catch{this.dataset.blocked='1'}">Fora</button>`}));
+ await context.route(`${VIEWER}/ajuda`,route=>route.fulfill({contentType:'text/html',body:'<p>Ajuda</p>'}));
+ await page.reload();
+ await page.locator('#grid article',{hasText:'Qüestionari'}).locator('.card-image-link').click();
+ const frame=page.frameLocator('#iframeContainer iframe');
+ await frame.locator('#send').click();
+ await expect.soft(frame.locator('form')).toHaveAttribute('data-sent','1');
+ const messages=[];page.on('dialog',dialog=>{messages.push(dialog.message());return dialog.accept();});
+ await frame.locator('#alert').click();
+ expect.soft(messages).toEqual(['Molt bé']);
+ const opened=context.waitForEvent('page',{timeout:3000}).catch(()=>null);
+ await frame.locator('#link').click();
+ expect.soft(await opened).not.toBeNull();
+ await frame.locator('#top').click();
+ await expect(frame.locator('#top')).toHaveAttribute('data-blocked','1');
+ await expect(page.locator('#iframeDialog')).toBeVisible();
 });
