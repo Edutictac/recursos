@@ -154,7 +154,7 @@ test('els paquets han de vindre d’un visor web separat',async({page})=>{
 test('un paquet pot validar formularis, mostrar avisos i obrir enllaços, però no canviar la pàgina del Banc',async({page,context})=>{
  await bank(page);const api=await packagesApi(page);
  api.items.push(packageItem('demo','Qüestionari'));
- await page.route(`${VIEWER}/**`,route=>route.fulfill({contentType:'text/html',body:`<!doctype html><form onsubmit="event.preventDefault();document.title='ok';this.dataset.sent='1'"><button id="send">Envia</button></form>
+ await page.route(`${VIEWER}/**`,route=>route.fulfill({contentType:'text/html; charset=utf-8',body:`<!doctype html><form onsubmit="event.preventDefault();document.title='ok';this.dataset.sent='1'"><button id="send">Envia</button></form>
   <button id="alert" onclick="alert('Molt bé')">Avís</button><a id="link" target="_blank" href="${VIEWER}/ajuda">Ajuda</a>
   <button id="top" onclick="try{top.location='${VIEWER}/fora'}catch{this.dataset.blocked='1'}">Fora</button>`}));
  await context.route(`${VIEWER}/ajuda`,route=>route.fulfill({contentType:'text/html',body:'<p>Ajuda</p>'}));
