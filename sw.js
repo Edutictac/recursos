@@ -20,6 +20,7 @@ const APP_SHELL = [
   "./scripts/flash-player.js",
   "./scripts/jclic.js",
   "./scripts/external.js",
+  "./scripts/web-url.js",
   "./assets/ui/catalogue.js",
   "./data/games-home.json",
   "./data/games.json",

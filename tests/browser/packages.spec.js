@@ -128,3 +128,25 @@ test('canviar de compte tanca la previsualització i buida els paquets anteriors
  await expect.soft(page.locator('#packageMineList li')).toHaveCount(0);
  await expect(page.locator('#iframeContainer iframe')).toHaveCount(0);
 });
+
+test('el visor extern queda limitat al marc i es descarrega amb Escape',async({page})=>{
+ await bank(page);const api=await packagesApi(page);
+ api.items.push(packageItem('demo','Paquet de prova'));
+ await page.reload();
+ await page.locator('#grid article',{hasText:'Paquet de prova'}).locator('.card-image-link').click();
+ const frame=page.locator('#iframeContainer iframe');
+ await expect.soft(frame).toHaveAttribute('sandbox','allow-scripts allow-same-origin allow-downloads');
+ await expect.soft(frame).toHaveAttribute('referrerpolicy','no-referrer');
+ await page.keyboard.press('Escape');
+ await expect(frame).toHaveCount(0);
+});
+
+test('els paquets han de vindre d’un visor web separat',async({page})=>{
+ await bank(page,{teacher:true});const api=await packagesApi(page);
+ for(const play_url of [new URL('/demo',page.url()).href,'/demo','data:text/plain,demo','javascript:void(0)']){
+  api.items.push({...packageItem('demo'+api.items.length,play_url),play_url});
+ }
+ await page.locator('#publishPackageBtn').click();
+ await expect(page.locator('#packageMineList li')).toHaveCount(api.items.length);
+ await expect(page.locator('#packageMineList li button:first-child:enabled')).toHaveCount(0);
+});

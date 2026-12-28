@@ -1,3 +1,5 @@
+import { webUrl } from "./web-url.js";
+
 const iframeDialog = document.querySelector("#iframeDialog");
 const iframeClose = document.querySelector("#iframeClose");
 const iframeFullscreen = document.querySelector("#iframeFullscreen");
@@ -5,6 +7,7 @@ const iframeContainer = document.querySelector("#iframeContainer");
 const iframeTitle = document.querySelector("#iframeTitle");
 let activeIframe = null;
 
+iframeDialog.addEventListener("cancel", closeIframeDialog);
 iframeClose.addEventListener("click", closeIframeDialog);
 iframeDialog.addEventListener("click", (e) => {
   if (e.target === iframeDialog) closeIframeDialog();
@@ -14,7 +17,13 @@ if (iframeFullscreen) {
   iframeFullscreen.addEventListener("click", toggleIframeFullscreen);
 }
 
-export function openIframeDialog(url, title, book = false) {
+export function packageViewerUrl(raw) {
+  const url = webUrl(raw);
+  return url && new URL(url).origin !== location.origin ? url : "";
+}
+
+export function openIframeDialog(raw, title, kind) {
+  const url = kind === "package" ? packageViewerUrl(raw) : webUrl(raw, location.href);
   if (!url) return;
 
   iframeTitle.textContent = title || "";
@@ -24,7 +33,11 @@ export function openIframeDialog(url, title, book = false) {
   const frame = document.createElement("iframe");
   frame.src = url;
   frame.title = title || "";
-  if (book) frame.setAttribute("sandbox", "allow-downloads");
+  // El visor de paquets usa IndexedDB i un service worker en un origen separat.
+  const permissions = kind === "package" ? "allow-scripts allow-same-origin allow-downloads"
+    : kind === "book" ? "allow-downloads" : "allow-scripts";
+  frame.setAttribute("sandbox", permissions);
+  frame.referrerPolicy = "no-referrer";
   frame.setAttribute("allowfullscreen", "");
   iframeContainer.appendChild(frame);
   activeIframe = frame;
@@ -38,6 +51,7 @@ export function closeIframeDialog() {
   }
   iframeDialog.close();
   iframeContainer.innerHTML = "";
+  iframeTitle.textContent = "";
   activeIframe = null;
 }
 

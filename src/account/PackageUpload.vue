@@ -3,7 +3,7 @@ import {ref,reactive,shallowRef,computed,onMounted,onBeforeUnmount,nextTick} fro
 import {i18n,getLang,areaLabel,languageLabel,levelLabel} from '/scripts/i18n.js';
 import {uniqueValues,uniqueLanguageValues} from '/scripts/filters.js';
 import {submitActivity,listMyPackages,uploadPackage,replacePackageFile,deletePackage,PACKAGE_MAX_BYTES,PACKAGE_EXTENSIONS} from '/scripts/api.js';
-import {openIframeDialog,closeIframeDialog} from '/scripts/external.js';
+import {openIframeDialog,closeIframeDialog,packageViewerUrl} from '/scripts/external.js';
 import {state} from '/scripts/state.js';
 const props=defineProps({onChanged:Function});
 const STAGES=['Infantil','Primaria','Secundaria'];
@@ -89,7 +89,7 @@ async function remove(item){
   catch(error){if(token===generation){feedback.value=errorKey(error);failed.value=true;}}
   finally{busy.value=false;}
 }
-function preview(item){openIframeDialog(item.play_url,item.title);}
+function preview(item){openIframeDialog(item.play_url,item.title,'package');}
 function hide(){active=false;close();}
 function show(){active=true;}
 onMounted(()=>{window.addEventListener('pagehide',hide);window.addEventListener('pageshow',show);});
@@ -140,7 +140,7 @@ defineExpose({setContext,open});
           <span class="tag format">{{(item.format||'').toUpperCase()}}</span>
           <span class="package-mine-size">{{size(item.metadata_json?.size||0)}}</span>
           <span class="package-mine-actions">
-            <button type="button" class="btn-auth secondary" :disabled="busy" @click="preview(item)">{{t('package_open')}}</button>
+            <button type="button" class="btn-auth secondary" :disabled="busy||!packageViewerUrl(item.play_url)" @click="preview(item)">{{t('package_open')}}</button>
             <button type="button" class="btn-auth secondary" :disabled="busy" @click="chooseReplacement(item.package_id)">{{t('package_replace')}}</button>
             <button type="button" class="btn-auth secondary" :disabled="busy" @click="remove(item)">{{t('package_delete')}}</button>
           </span>

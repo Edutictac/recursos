@@ -265,6 +265,7 @@ test('les activitats aprovades d’EduCrea apareixen al catàleg i s’obrin al 
  await page.locator('#grid .card-image-link').click();
  await expect(page.locator('#iframeDialog')).toBeVisible();
  await expect(page.locator('#iframeContainer iframe')).toHaveAttribute('title','Bateria de proves');
+ await expect(page.locator('#iframeContainer iframe')).toHaveAttribute('sandbox','allow-scripts');
  await page.locator('#iframeClose').click();
 });
 

@@ -5,7 +5,8 @@ import {applicationLabel, gameKey, gameLanguageText, normalizeUrl} from '/script
 import {DEFAULT_GAME_IMAGE} from '/scripts/state.js';
 import {openFlashDialog} from '/scripts/flash.js';
 import {openJClicDialog} from '/scripts/jclic.js';
-import {openIframeDialog} from '/scripts/external.js';
+import {webUrl} from '/scripts/web-url.js';
+import {openIframeDialog,packageViewerUrl} from '/scripts/external.js';
 const props=defineProps({game:Object, context:Object, onAction:Function});
 const pending=ref(false), message=ref(''), failed=ref(false), fallback=ref(false);
 const editing=ref(false), draft=ref({title:'',notes:'',url:'',area:'',language:''});
@@ -41,8 +42,9 @@ const healthText=computed(()=> !health.value ? (props.context.isAdmin?i18n('not_
 const levels=computed(()=>{props.context;return (props.game.levels||(props.game.level?[props.game.level]:[i18n('no_level')])).map(levelLabel);});
 const isPlaceholder=computed(()=>fallback.value||image.value===DEFAULT_GAME_IMAGE);
 const image=computed(()=>safeUrl(props.game.image)||DEFAULT_GAME_IMAGE);
-const url=computed(()=>safeUrl(props.game.url));
-function safeUrl(raw) { if(!raw)return '';try{const u=new URL(raw,window.location.href);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:'';}catch{return '';}}
+const isPackage=computed(()=>props.game.provider==='teacher-package');
+const url=computed(()=>isPackage.value?packageViewerUrl(props.game.url):safeUrl(props.game.url));
+function safeUrl(raw){return webUrl(raw,window.location.href);}
 const activityUrl=computed(()=>{
   if(!url.value)return '';
   if(!props.game.flash)return url.value;
@@ -55,9 +57,10 @@ const downloads=computed(()=>{props.context;const lang=getLang()==='va'?'ca':get
 const embedded=computed(()=>props.game.flash||props.game.provider==='teacher-package'||['jclic','llibres','educrea'].includes(props.game.format));
 function open() {
   if(!url.value)return;
-  if(props.game.flash)openFlashDialog(url.value,props.game.title);
+  if(isPackage.value)openIframeDialog(url.value,props.game.title,'package');
+  else if(props.game.flash)openFlashDialog(url.value,props.game.title);
   else if(props.game.format==='jclic')openJClicDialog(url.value,props.game.title);
-  else openIframeDialog(url.value,props.game.title,props.game.format==='llibres');
+  else openIframeDialog(url.value,props.game.title,props.game.format==='llibres'?'book':'educrea');
 }
 async function action(type,value) {
   if(pending.value||props.context.sessionChanging)return;
