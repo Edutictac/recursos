@@ -106,3 +106,12 @@ test('sense sessió de docent el botó no obri el formulari de publicació',asyn
  await expect(page.locator('#packageDialog')).not.toBeVisible();
  await expect(page.locator('#publishLoginNotice')).toBeVisible();
 });
+
+test('la marca de propietat no substituïx la comprovació del compte docent',async({page})=>{
+ await bank(page);const api=await packagesApi(page);
+ api.items.push(packageItem('demo','Paquet visible'));
+ await page.reload();
+ await expect(page.locator('#grid article',{hasText:'Paquet visible'})).toBeVisible();
+ await expect(page.locator('#loginBtn')).toHaveAttribute('href','/api/auth/login');
+ await expect(page.locator('.owner-edit-btn,.owner-delete-btn')).toHaveCount(0);
+});

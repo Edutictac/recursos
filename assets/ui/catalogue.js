@@ -2929,7 +2929,7 @@ var Po = ["aria-busy"], Fo = [
 			url: "",
 			area: "",
 			language: ""
-		}), b = $(() => o.context.backendMode === "remote" && ["teacher-link", "teacher-package"].includes(o.game.provider) && !!o.game.external_id && (o.game.owned === !0 || o.context.isAdmin)), ee = $(() => o.game.provider === "teacher-link");
+		}), b = $(() => o.context.backendMode === "remote" && ["teacher-link", "teacher-package"].includes(o.game.provider) && !!o.game.external_id && (o.context.isTeacher && o.game.owned === !0 || o.context.isAdmin)), ee = $(() => o.game.provider === "teacher-link");
 		function x() {
 			let e = Array.isArray(o.game.language) ? o.game.language[0] || "" : o.game.language || "";
 			y.value = {
@@ -3517,7 +3517,8 @@ var Po = ["aria-busy"], Fo = [
 	props: {
 		onSessionChange: Function,
 		onPublishPackage: Function,
-		onBusy: Function
+		onBusy: Function,
+		onIdentity: Function
 	},
 	setup(e, { expose: r }) {
 		let i = e, a = /* @__PURE__ */ mn({
@@ -3538,7 +3539,7 @@ var Po = ["aria-busy"], Fo = [
 		}
 		let x = /* @__PURE__ */ G(!1);
 		function te() {
-			return !(!o.value.logged_in || o.value.student_logged_in);
+			return o.value.logged_in === !0 && !o.value.student_logged_in;
 		}
 		function ne() {
 			s.value || c.value || (te() ? (x.value = !1, i.onPublishPackage?.()) : x.value = !0);
@@ -3568,7 +3569,7 @@ var Po = ["aria-busy"], Fo = [
 			let e = ++g, t = a.value.epoch;
 			o.value = {}, c.value = !0;
 			let n = await b();
-			_ && e === g && t === m.preferenceEpoch && (o.value = n, m.isTeacher = !!n.logged_in, c.value = !1);
+			_ && e === g && t === m.preferenceEpoch && (o.value = n, m.isTeacher = te(), c.value = !1, i.onIdentity());
 		}
 		function ae(e) {
 			let n = e.epoch !== a.value.epoch || e.backendMode !== a.value.backendMode;

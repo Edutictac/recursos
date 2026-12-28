@@ -3,7 +3,7 @@ import {ref, shallowRef, nextTick, onMounted, onBeforeUnmount} from 'vue';
 import {i18n, getLang} from '/scripts/i18n.js';
 import {authMe, studentLogin, studentLogout} from '/scripts/api.js';
 import {state} from '/scripts/state.js';
-const props=defineProps({onSessionChange:Function,onPublishPackage:Function,onBusy:Function});
+const props=defineProps({onSessionChange:Function,onPublishPackage:Function,onBusy:Function,onIdentity:Function});
 const context=shallowRef({backendMode:'local',epoch:-1,language:getLang()});
 const identity=ref({}), busy=ref(false), checking=ref(false), feedback=ref(''), error=ref(false);
 const dialog=ref(), codeInput=ref(), code=ref(''), pin=ref('');
@@ -15,7 +15,7 @@ function clear(){code.value='';pin.value='';feedback.value='';error.value=false;
 }
 function close(){dialog.value?.close();clear();}
 const loginNeeded=ref(false);
-function isTeacher(){return Boolean(identity.value.logged_in&&!identity.value.student_logged_in);}
+function isTeacher(){return identity.value.logged_in===true&&!identity.value.student_logged_in;}
 function publish(){
   if(busy.value||checking.value)return;
   if(isTeacher()){loginNeeded.value=false;props.onPublishPackage?.();return;}
@@ -42,7 +42,7 @@ async function identify(){
   identity.value={};checking.value=true;
   const me=await authMe();
   if(!active||request!==sequence||epoch!==state.preferenceEpoch)return;
-  identity.value=me;state.isTeacher=Boolean(me.logged_in);checking.value=false;
+  identity.value=me;state.isTeacher=isTeacher();checking.value=false;props.onIdentity();
 }
 function setContext(next){
   const changed=next.epoch!==context.value.epoch||next.backendMode!==context.value.backendMode;

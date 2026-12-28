@@ -9,7 +9,7 @@ import {openIframeDialog} from '/scripts/external.js';
 const props=defineProps({game:Object, context:Object, onAction:Function});
 const pending=ref(false), message=ref(''), failed=ref(false), fallback=ref(false);
 const editing=ref(false), draft=ref({title:'',notes:'',url:'',area:'',language:''});
-const editable=computed(()=>props.context.backendMode==='remote'&&['teacher-link','teacher-package'].includes(props.game.provider)&&Boolean(props.game.external_id)&&(props.game.owned===true||props.context.isAdmin));
+const editable=computed(()=>props.context.backendMode==='remote'&&['teacher-link','teacher-package'].includes(props.game.provider)&&Boolean(props.game.external_id)&&((props.context.isTeacher&&props.game.owned===true)||props.context.isAdmin));
 const isLink=computed(()=>props.game.provider==='teacher-link');
 function startEdit(){
   const lang=Array.isArray(props.game.language)?props.game.language[0]||'':props.game.language||'';

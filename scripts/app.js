@@ -1,7 +1,7 @@
 import { i18n, detectLang, setLang, getLang } from "./i18n.js";
 import { registerServiceWorker, updateSwVersionFromSource } from "./sw-manager.js";
 import { initOfflineBanner } from "./url-state.js";
-import { state } from "./state.js";
+import { state, withoutOwnership } from "./state.js";
 import {buildReportIndex} from './filters.js';
 import {
   initPreferenceBackend, loadSubmissions,
@@ -59,7 +59,7 @@ async function boot() {
     sources = mountSources(document.querySelector('#sourcesApp'));
     reviews = mountReviews(document.querySelector('#reviewsApp'), {onChanged:async()=>{await Promise.all([loadSubmissions(),loadFederatedResources()]);render();}});
     packages = mountPackageUpload(document.querySelector('#packageApp'), {onChanged:async()=>{await loadFederatedResources();render();}});
-    access = mountAccess(document.querySelector('#accessApp'), {onSessionChange:refreshSession,onPublishPackage:()=>packages?.open(),onBusy:value=>{state.sessionChanging=value;render();}});
+    access = mountAccess(document.querySelector('#accessApp'), {onSessionChange:refreshSession,onIdentity:render,onPublishPackage:()=>packages?.open(),onBusy:value=>{state.sessionChanging=value;render();}});
   } catch {
     const output=document.querySelector('#catalogueApp');
     output.textContent=i18n('catalogue_load_error');
@@ -68,7 +68,7 @@ async function boot() {
   }
 
   const homeGames = await fetchJson(homeDataUrl, true) || await fetchJson(dataUrl);
-  state.games = Array.isArray(homeGames) ? homeGames : [];
+  state.games = Array.isArray(homeGames) ? withoutOwnership(homeGames) : [];
   state.isPartialLoad = true;
 
   await initPreferenceBackend();
@@ -90,7 +90,7 @@ async function boot() {
     fetchJson(dataUrl),
     fetchJson(reportUrl, true),
   ]).then(([games, report]) => {
-    state.games = Array.isArray(games) ? games : state.games;
+    state.games = Array.isArray(games) ? withoutOwnership(games) : state.games;
     state.isPartialLoad = false;
 
     if (report && Array.isArray(report.results)) {
@@ -146,7 +146,7 @@ async function loadFederatedResources() {
       }
       return activities;
     })(),
-    fetch("/api/resources?provider=eduhoot&limit=200", {credentials:"same-origin"}).then(async r => {
+    fetch("/api/resources?provider=eduhoot&limit=200", {cache:"no-store",credentials:"same-origin"}).then(async r => {
       if (!r.ok) throw new Error("EduHoot unavailable");
       return (await r.json()).items || [];
     }),

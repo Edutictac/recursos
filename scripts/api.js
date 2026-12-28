@@ -1,5 +1,5 @@
 import {
-  state, FAVORITES_STORAGE_KEY, RATINGS_STORAGE_KEY,
+  state, withoutOwnership, FAVORITES_STORAGE_KEY, RATINGS_STORAGE_KEY,
 } from "./state.js";
 
 const API_BASE = (typeof window !== "undefined" && window.EDUBIBLIOJOCS_API_BASE) || "/api";
@@ -63,6 +63,7 @@ async function api(path, { method = "GET", body } = {}) {
 export async function initPreferenceBackend() {
   const epoch = ++state.preferenceEpoch;
   state.isAdmin = false; state.isTeacher = false; state.submissions = [];
+  state.games = withoutOwnership(state.games);
   state.backendMode = "local"; state.authReady = false;
   state.favorites = new Set(); state.userRatings = new Map();
   state.userReports = new Set(); state.ratingSummary = new Map(); state.brokenSummary = new Map();
@@ -71,7 +72,7 @@ export async function initPreferenceBackend() {
   try {
     const prefs = await api("/preferences");
     if (epoch !== state.preferenceEpoch) return;
-    state.isAdmin = Boolean(prefs.admin);
+    state.isAdmin = prefs.admin === true;
     state.favorites = new Set(Array.isArray(prefs.favorites) ? prefs.favorites : []);
     state.userRatings = new Map(
       Object.entries(prefs.ratings || {})

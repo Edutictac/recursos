@@ -23,3 +23,8 @@ export const state = {
   sessionChanging: false,
   preferenceEpoch: 0,
 };
+
+// Només la resposta personalitzada de la sessió actual acredita la propietat.
+export function withoutOwnership(games) {
+  return games.map(game => game.owned ? {...game, owned:false} : game);
+}
