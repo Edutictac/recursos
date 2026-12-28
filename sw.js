@@ -3,6 +3,7 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./flash.html",
+  "./jclic.html",
   "./manifest.json",
   "./robots.txt",
   "./sitemap.xml",
@@ -46,6 +47,18 @@ self.addEventListener("install", (event) => {
   );
 });
 
+// Els filtres i el projecte es lligen de location, no canvien l'HTML del servidor.
+function parameterizedPage(url) {
+  return url.origin === self.location.origin && url.search &&
+    ["/", "/index.html", "/flash.html", "/jclic.html"].includes(url.pathname);
+}
+
+async function clearPageParameters() {
+  const cache = await caches.open(CACHE_NAME);
+  const pages = (await cache.keys()).filter(request => parameterizedPage(new URL(request.url)));
+  await Promise.all(pages.map(request => cache.delete(request)));
+}
+
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
@@ -54,6 +67,7 @@ self.addEventListener("activate", (event) => {
           .filter((key) => key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       ))
+      .then(clearPageParameters)
       .then(() => self.clients.claim())
   );
 });
@@ -105,6 +119,12 @@ self.addEventListener("fetch", (event) => {
 
   if (url.pathname.endsWith("/data/games.json") || url.pathname.endsWith("/reports/link-report.json")) {
     event.respondWith(networkFirst(request));
+    return;
+  }
+
+  if (parameterizedPage(url)) {
+    url.search = "";
+    event.respondWith(cacheFirst(new Request(url.href)));
     return;
   }
 
