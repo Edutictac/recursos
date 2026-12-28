@@ -51,3 +51,18 @@ test('l’administració publica o elimina els recursos afegits sense sessió',a
  await expect(page.locator('#reviewsNavigation')).toBeHidden();
  expect(decisions).toEqual([{id:'p1',decision:'approve'},{id:'p2',decision:'reject'}]);
 });
+
+test('les propostes conserven el text literal i rebutgen enllaços amb usuari o dades',async({page})=>{
+ const model=await bank(page,{admin:true,teacher:true});
+ model.submissions.push(...['https://demo@example.test/','data:text/plain,demo'].map((url,id)=>({
+  id:String(id),title:'<b>Títol</b>',notes:'<em>Nota</em>',submitted_by:'<i>Autoria</i>',area:'<u>Àrea</u>',url,
+ })));
+ await page.reload();
+ const rows=page.locator('.proposal-row');
+ await expect(rows).toHaveCount(2);
+ await expect(rows.first()).toContainText('<i>Autoria</i>');
+ await expect(page.locator('.submission-by').first()).toContainText('<i>Autoria</i>');
+ await expect(page.locator('.proposal-row,.card.submission').locator('b,i,u,em')).toHaveCount(0);
+ await expect(page.locator('.submission .activity-link,.proposal-url')).toHaveCount(0);
+ await expect(rows.first().getByRole('button',{name:'Acceptar'})).toBeDisabled();
+});

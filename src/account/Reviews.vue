@@ -2,6 +2,7 @@
 import {shallowRef,ref,nextTick,onMounted,onBeforeUnmount} from 'vue';
 import {i18n,getLang,areaLabel} from '/scripts/i18n.js';
 import {state} from '/scripts/state.js';
+import {webUrl as safeUrl} from '/scripts/web-url.js';
 // Recursos afegits sense sessió: l'administració els publica com a recurs del catàleg o els elimina.
 // El bloc només apareix quan n'hi ha de pendents.
 const props=defineProps({onChanged:{type:Function,default:null}});
@@ -24,7 +25,6 @@ async function refresh(){
   }catch{if(token===sequence&&allowed())error.value=true;}
   finally{if(token===sequence)loading.value=false;}
 }
-function safeUrl(url){try{const u=new URL(url);return u.protocol==='https:'||u.protocol==='http:'?u.href:'';}catch{return '';}}
 function day(value){const d=new Date(value||'');return Number.isNaN(d.getTime())?'':d.toLocaleDateString(getLang()==='en'?'en':getLang()==='es'?'es':'ca');}
 async function decide(item,decision){
   if(busy.value)return;

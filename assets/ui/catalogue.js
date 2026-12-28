@@ -3833,7 +3833,7 @@ var Lo = ["aria-busy"], Ro = [
 		function g(e, ...t) {
 			return o.value.language, n(e, ...t);
 		}
-		async function _() {
+		async function v() {
 			if (!h() || c.value) return;
 			let e = ++p, t = o.value.epoch;
 			c.value = !0, l.value = !1;
@@ -3852,14 +3852,6 @@ var Lo = ["aria-busy"], Ro = [
 				e === p && (c.value = !1);
 			}
 		}
-		function v(e) {
-			try {
-				let t = new URL(e);
-				return t.protocol === "https:" || t.protocol === "http:" ? t.href : "";
-			} catch {
-				return "";
-			}
-		}
 		function y(e) {
 			let n = new Date(e || "");
 			return Number.isNaN(n.getTime()) ? "" : n.toLocaleDateString(t() === "en" ? "en" : t() === "es" ? "es" : "ca");
@@ -3876,7 +3868,7 @@ var Lo = ["aria-busy"], Ro = [
 						body: JSON.stringify({ decision: t })
 					});
 					if (!n.ok && n.status !== 404) throw Error(String(n.status));
-					await _(), u.value = g(t === "approve" ? "proposals_approved" : "proposals_rejected"), a.onChanged && await a.onChanged();
+					await v(), u.value = g(t === "approve" ? "proposals_approved" : "proposals_rejected"), a.onChanged && await a.onChanged();
 				} catch {
 					l.value = !0;
 				} finally {
@@ -3889,13 +3881,13 @@ var Lo = ["aria-busy"], Ro = [
 			o.value = {
 				...e,
 				language: t()
-			}, n && (++p, s.value = [], u.value = "", l.value = !1, c.value = !1, h() && _());
+			}, n && (++p, s.value = [], u.value = "", l.value = !1, c.value = !1, h() && v());
 		}
 		function S() {
 			f.value = !1, ++p, s.value = [], c.value = !1;
 		}
 		function C(e) {
-			e.persisted && (f.value = !0, h() && _());
+			e.persisted && (f.value = !0, h() && v());
 		}
 		return Ir(() => {
 			window.addEventListener("pagehide", S), window.addEventListener("pageshow", C);
@@ -3922,17 +3914,17 @@ var Lo = ["aria-busy"], Ro = [
 					y(t.created_at) ? (Y(), X(J, { key: 2 }, [ea(" · " + B(y(t.created_at)), 1)], 64)) : Q("", !0)
 				]),
 				t.notes ? (Y(), X("span", kc, B(t.notes), 1)) : Q("", !0),
-				v(t.url) ? (Y(), X("a", {
+				K(_)(t.url) ? (Y(), X("a", {
 					key: 1,
 					class: "proposal-url",
-					href: v(t.url),
+					href: K(_)(t.url),
 					target: "_blank",
 					rel: "noopener noreferrer"
 				}, B(t.url), 9, Ac)) : (Y(), X("span", jc, B(g("proposals_bad_url")), 1)),
 				Z("div", Mc, [Z("button", {
 					class: "btn-auth",
 					type: "button",
-					disabled: d.value === t.id || !v(t.url),
+					disabled: d.value === t.id || !K(_)(t.url),
 					onClick: (e) => b(t, "approve")
 				}, B(g("proposals_approve")), 9, Nc), Z("button", {
 					class: "btn-auth secondary",
