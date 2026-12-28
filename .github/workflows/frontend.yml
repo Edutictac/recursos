@@ -19,4 +19,13 @@ jobs:
       - run: npm run build
       - run: git diff --exit-code -- assets/ui/catalogue.js
       - run: npx playwright install --with-deps chromium
+      # central-account.spec.js serveix els fitxers reals del xip de Commons.
+      - uses: actions/checkout@v4
+        with:
+          repository: Edutictac/edutictac-commons
+          path: .commons
+          sparse-checkout: services/portal/public/assets
+          persist-credentials: false
       - run: npm test
+        env:
+          COMMONS_ASSETS: ${{ github.workspace }}/.commons/services/portal/public/assets
